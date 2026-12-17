@@ -1,7 +1,7 @@
 /* Shared account + billing — joining from June 2026 only */
 const DA_ACCOUNT = {
   SUB_KEY: "da_subscriptions",
-  SUB_VERSION: "billing-v4-dec2026",
+  SUB_VERSION: "billing-v5-dates",
   PROFILE_KEY: "da_profile",
   PROFILE_VERSION: "profile-v2",
   SETTINGS_KEY: "da_settings",
@@ -103,7 +103,7 @@ const DA_ACCOUNT = {
         amount: 200,
         tax: 0,
         currency: "GBP",
-        paidAt: "2026-12-14T09:20:00.000Z",
+        paidAt: "2026-09-12T10:15:00.000Z",
         status: "Paid",
         method: "Visa ·••• 4242",
         authCode: "AUTH912041"
@@ -116,7 +116,7 @@ const DA_ACCOUNT = {
         amount: 200,
         tax: 0,
         currency: "GBP",
-        paidAt: "2026-12-14T09:22:00.000Z",
+        paidAt: "2026-10-10T11:30:00.000Z",
         status: "Paid",
         method: "Visa ·••• 4242",
         authCode: "AUTH912188"
@@ -129,7 +129,7 @@ const DA_ACCOUNT = {
         amount: 200,
         tax: 0,
         currency: "GBP",
-        paidAt: "2026-12-14T09:24:00.000Z",
+        paidAt: "2026-11-16T14:20:00.000Z",
         status: "Paid",
         method: "Visa ·••• 4242",
         authCode: "AUTH912305"
@@ -159,11 +159,11 @@ const DA_ACCOUNT = {
       } else if(savedVer !== this.SUB_VERSION){
         const existing = JSON.parse(raw);
         const list = Array.isArray(existing) ? existing : [];
-        const existingMonths = new Set(list.map(x => x.month));
+        const defaultsByMonth = new Map(this.defaultSubs().map(d => [d.month, d]));
+        const updated = list.map(item => defaultsByMonth.has(item.month) ? defaultsByMonth.get(item.month) : item);
+        const existingMonths = new Set(updated.map(x => x.month));
         const missing = this.defaultSubs().filter(d => !existingMonths.has(d.month));
-        if(missing.length){
-          localStorage.setItem(this.SUB_KEY, JSON.stringify([...list, ...missing]));
-        }
+        localStorage.setItem(this.SUB_KEY, JSON.stringify([...updated, ...missing]));
       }
       localStorage.setItem(this.SUB_KEY + "_ver", this.SUB_VERSION);
     }catch(_){}
