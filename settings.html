@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — DevArion Solution</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#0f766e;--accent2:#115e59;--danger:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;text-decoration:none}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:22px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.avatar{width:34px;height:34px;border-radius:8px;background:#ecfdf5;color:#0f766e;display:grid;place-items:center;font-weight:700;font-size:13px;text-decoration:none;border:1px solid #a7f3d0}
+.shell{max-width:1120px;margin:0 auto;padding:28px 20px 64px;display:grid;grid-template-columns:220px 1fr;gap:28px}
+.side{position:sticky;top:88px;align-self:start}
+.side h2{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af}
+.side p{margin:0 0 16px;font-size:13px;color:var(--muted)}
+.side a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:#374151;font-size:14px;font-weight:500;margin-bottom:2px}
+.side a:hover{background:#fff}
+.side a.on{background:#fff;color:var(--accent);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid var(--line)}
+.main h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.lead{margin:0 0 22px;color:var(--muted);font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--line)}
+.card-h h3{margin:0;font-size:15px}
+.card-h p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.card-b{padding:6px 20px 16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #f3f4f6}
+.row:last-child{border-bottom:none}
+.row strong{display:block;font-size:14px;font-weight:650}
+.row span{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;max-width:420px}
+.toggle{width:44px;height:26px;border-radius:999px;background:#d1d5db;border:none;cursor:pointer;position:relative;flex-shrink:0}
+.toggle.on{background:var(--accent)}
+.toggle:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.toggle.on:after{left:21px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 0 4px}
+.field label{display:block;font-size:12px;font-weight:650;color:#374151;margin-bottom:6px}
+.field select,.field input{width:100%;height:40px;border:1px solid #d1d5db;border-radius:8px;padding:0 11px;font-size:14px;background:#fff}
+.actions{display:flex;gap:10px;margin-top:8px;padding-top:8px}
+.btn{height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--danger);border-color:#fecaca;background:#fef2f2}
+.toast{position:fixed;bottom:24px;right:24px;background:#111827;color:#fff;padding:12px 16px;border-radius:10px;font-size:13px;display:none;z-index:50}
+.toast.show{display:block}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.side{display:flex;gap:6px;flex-wrap:wrap}.side h2,.side p{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="index.html#commissions">Commissions</a>
+    <a href="index.html#projects">Projects</a>
+    <a class="on" href="settings.html">Settings</a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="avatar" href="profile.html">AR</a>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <h2>Account</h2>
+    <p>Workspace preferences</p>
+    <a href="profile.html">Profile</a>
+    <a href="subscription.html">Billing</a>
+    <a href="withdraw.html">Payouts</a>
+    <a href="support.html">Support</a>
+    <a class="on" href="settings.html">Settings</a>
+  </aside>
+
+  <main class="main">
+    <h1>Settings</h1>
+    <p class="lead">Control notifications, security, and how this workspace behaves.</p>
+
+    <section class="card">
+      <div class="card-h">
+        <h3>Notifications</h3>
+        <p>Choose what reaches your inbox for this partner account.</p>
+      </div>
+      <div class="card-b">
+        <div class="row">
+          <div><strong>Product updates</strong><span>Account notices, policy changes, and maintenance windows.</span></div>
+          <button type="button" class="toggle" data-key="emailNotif"></button>
+        </div>
+        <div class="row">
+          <div><strong>Payout alerts</strong><span>Email when a withdrawal is submitted, delayed, or rejected.</span></div>
+          <button type="button" class="toggle" data-key="payoutAlerts"></button>
+        </div>
+        <div class="row">
+          <div><strong>New project offers</strong><span>Alert when locked offers become available after billing.</span></div>
+          <button type="button" class="toggle" data-key="projectOffers"></button>
+        </div>
+        <div class="row">
+          <div><strong>Weekly performance digest</strong><span>Monday summary of clicks, offers, and payout status.</span></div>
+          <button type="button" class="toggle" data-key="weeklyDigest"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h3>Security</h3>
+        <p>Protect sign-in for partner@ workspace users.</p>
+      </div>
+      <div class="card-b">
+        <div class="row">
+          <div><strong>Two-factor authentication</strong><span>Require an authenticator code after password sign-in.</span></div>
+          <button type="button" class="toggle" data-key="twoFactor"></button>
+        </div>
+        <div class="row">
+          <div><strong>New login alerts</strong><span>Email when this account signs in from a new device or location.</span></div>
+          <button type="button" class="toggle" data-key="loginAlerts"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h3>Regional preferences</h3>
+        <p>Used for invoices, timestamps, and dashboard amounts.</p>
+      </div>
+      <div class="card-b">
+        <div class="fields">
+          <div class="field">
+            <label>Display currency</label>
+            <select id="currency">
+              <option value="GBP">GBP — British Pound</option>
+              <option value="USD">USD — US Dollar</option>
+              <option value="PKR">PKR — Pakistani Rupee</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Timezone</label>
+            <select id="timezone">
+              <option>Europe/London</option>
+              <option>Asia/Karachi</option>
+              <option>America/New_York</option>
+              <option>Asia/Dubai</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Language</label>
+            <select id="language">
+              <option>English (UK)</option>
+              <option>English (US)</option>
+              <option>Urdu</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="save">Save changes</button>
+          <button type="button" class="btn" id="reset">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h3>Danger zone</h3>
+        <p>Irreversible actions for this partner workspace.</p>
+      </div>
+      <div class="card-b">
+        <div class="row">
+          <div><strong>Deactivate partner account</strong><span>Stops new project offers. Existing invoices remain available for download.</span></div>
+          <button type="button" class="btn danger" id="deactivate">Deactivate</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="account.js"></script>
+<script>
+const s = DA_ACCOUNT.getSettings();
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000)}
+function paint(){
+  document.querySelectorAll("[data-key]").forEach(btn=>{
+    btn.classList.toggle("on", !!s[btn.dataset.key]);
+  });
+  currency.value = s.currency;
+  timezone.value = s.timezone;
+  language.value = s.language;
+}
+document.querySelectorAll("[data-key]").forEach(btn=>{
+  btn.onclick = ()=>{ s[btn.dataset.key] = !s[btn.dataset.key]; btn.classList.toggle("on"); };
+});
+document.getElementById("save").onclick = ()=>{
+  s.currency = currency.value;
+  s.timezone = timezone.value;
+  s.language = language.value;
+  DA_ACCOUNT.saveSettings(s);
+  toast("Settings saved");
+};
+document.getElementById("reset").onclick = ()=>{
+  localStorage.removeItem("da_settings");
+  Object.assign(s, DA_ACCOUNT.getSettings());
+  paint();
+  toast("Settings reset");
+};
+document.getElementById("deactivate").onclick = ()=>{
+  if(confirm("Deactivate this partner workspace?")) toast("Deactivation requested — support will confirm by email");
+};
+paint();
+</script>
+</body>
+</html>

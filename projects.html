@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--green:#047857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:20px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.shell{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+h1{margin:0 0 6px;font-size:26px}
+.lead{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.5}
+.plan{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px
+}
+.plan strong{display:block;font-size:15px}
+.plan span{font-size:13px;color:var(--muted)}
+.price{font-size:22px;font-weight:800}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;color:inherit}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters select,.filters input{height:38px;border:1px solid #d1d5db;border-radius:8px;padding:0 12px;font-size:13px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative}
+.card.locked{opacity:.92}
+.card.locked:after{
+  content:"Locked · pay £200 to bid";position:absolute;inset:auto 12px 12px auto;background:#111827;color:#fff;
+  font-size:11px;font-weight:700;padding:5px 8px;border-radius:6px
+}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tier{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;border:1px solid var(--line)}
+.tier.Enterprise{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.tier.Scale{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
+.tier.Growth{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+.tier.Starter{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+h3{margin:0;font-size:16px}
+.client{font-size:12px;color:var(--muted)}
+.desc{font-size:13px;color:#4b5563;line-height:1.5;margin:0}
+.amt{font-size:20px;font-weight:800}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:650;background:#f3f4f6;border:1px solid var(--line);padding:3px 7px;border-radius:6px;color:#374151}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.actions .btn{flex:1;justify-content:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat .lbl{font-size:11px;color:var(--muted)}
+.stat .val{font-size:18px;font-weight:800;margin-top:4px}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a class="on" href="projects.html">Projects</a>
+    <a href="earnings.html">Earnings</a>
+    <a href="team.html">Team</a>
+    <a href="withdraw.html">Payouts</a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="btn" href="subscription.html">Billing</a>
+</header>
+
+<div class="shell">
+  <h1>Project marketplace</h1>
+  <p class="lead">Real partner-scale B2B work in <strong>GBP</strong> and <strong>USD</strong> — from ~£5k starters to ~£85k enterprise builds. <strong>Bid only after paying £200</strong> this month.</p>
+
+  <div class="plan">
+    <div>
+      <strong id="planTitle">Partner bid access · £200 / month</strong>
+      <span id="planSub">Pay £200 every month first. Without payment you cannot bid on any offer.</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="price">£200</div>
+      <a class="btn primary" href="index.html#projects" id="unlockBtn">Pay £200 · Unlock bidding</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="lbl">Open offers</div><div class="val" id="sOpen">0</div></div>
+    <div class="stat"><div class="lbl">Enterprise deals</div><div class="val" id="sEnt">0</div></div>
+    <div class="stat"><div class="lbl">Top GBP deal</div><div class="val" id="sValue">£0</div></div>
+    <div class="stat"><div class="lbl">Bid credits</div><div class="val" id="sCredits">0</div></div>
+  </div>
+
+  <div class="filters">
+    <select id="tier">
+      <option value="">All tiers</option>
+      <option>Starter</option>
+      <option>Growth</option>
+      <option>Scale</option>
+      <option>Enterprise</option>
+    </select>
+    <select id="sort">
+      <option value="price-desc">Highest value</option>
+      <option value="price-asc">Lowest value</option>
+      <option value="tier">By tier</option>
+    </select>
+    <input id="q" placeholder="Search client or tech…" style="min-width:220px">
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script src="wallet.js"></script>
+<script src="platform.js"></script>
+<script>
+const unlocked = () => DA_WALLET.hasActiveCredits();
+const credits = () => DA_WALLET.getCreditsState().credits;
+const decisions = () => DA_WALLET.getProjectDecisions();
+
+function renderPlan(){
+  if(unlocked()){
+    planTitle.textContent = "Bidding unlocked · " + credits() + " bid credit(s) left";
+    planSub.textContent = "Each bid uses 1 credit. Skip does not. Renew £200 next month to keep bidding.";
+    unlockBtn.textContent = credits() > 0 ? "Bidding active" : "Pay £200 · Renew bids";
+    unlockBtn.href = credits() > 0 ? "#" : "index.html#projects";
+  } else {
+    planTitle.textContent = "Partner bid access · £200 / month";
+    planSub.textContent = "Pay £200 this month first — then you can bid on GBP/USD B2B offers.";
+    unlockBtn.textContent = "Pay £200 · Unlock bidding";
+    unlockBtn.href = "index.html#projects";
+  }
+  sCredits.textContent = unlocked() ? String(credits()) : "0";
+}
+
+function list(){
+  let rows = DA_PLATFORM.projects().slice();
+  const t = tier.value;
+  const q = (document.getElementById("q").value||"").toLowerCase();
+  if(t) rows = rows.filter(p=>p.tier===t);
+  if(q) rows = rows.filter(p => (p.title+p.client+p.tags.join(" ")+p.desc).toLowerCase().includes(q));
+  if(sort.value==="price-asc") rows.sort((a,b)=>a.price-b.price);
+  else if(sort.value==="tier") rows.sort((a,b)=>a.tier.localeCompare(b.tier) || b.price-a.price);
+  else rows.sort((a,b)=>b.price-a.price);
+  return rows;
+}
+
+function render(){
+  renderPlan();
+  const rows = list();
+  const all = DA_PLATFORM.projects();
+  sOpen.textContent = String(all.length);
+  sEnt.textContent = String(all.filter(p=>p.tier==="Enterprise").length);
+  const topGbp = all.filter(p=>p.currency==="GBP").sort((a,b)=>b.price-a.price)[0];
+  sValue.textContent = topGbp ? DA_PLATFORM.moneyGBP(topGbp.price) : "—";
+  const open = unlocked();
+  const dec = decisions();
+
+  grid.innerHTML = rows.map(p=>{
+    const d = dec[p.id];
+    const cur = p.currency || "USD";
+    let actions = "";
+    let status = `<span class="tier ${p.tier}">${p.tier}</span>`;
+    if(d?.decision==="taken"){
+      actions = `<span class="tag" style="color:#047857;border-color:#a7f3d0;background:#ecfdf5">Bid placed</span>`;
+    } else if(d?.decision==="skipped"){
+      actions = `<span class="tag" style="color:#b45309">Passed</span>`;
+    } else if(open){
+      actions = `<button type="button" class="btn primary" data-take="${p.id}">Place bid</button>
+        <button type="button" class="btn" data-skip="${p.id}">Pass</button>`;
+    } else {
+      actions = `<a class="btn primary" href="index.html#projects">Pay £200 to bid</a>`;
+    }
+    return `<article class="card ${open?"":"locked"}">
+      <div class="top"><div><h3>${p.title}</h3><div class="client">${p.client} · ${p.seats} seat(s) · ${p.duration} · ends ${p.offerEnds||"—"}</div></div>${status}</div>
+      <p class="desc">${p.desc}</p>
+      <div class="amt">${DA_PLATFORM.money(p.price, cur)} <span style="font-size:12px;font-weight:600;color:#6b7280">${p.badge||"Offer"} · ${cur} · ${p.match||"—"}% match · deposit ${DA_PLATFORM.money(p.deposit||0, cur)}</span></div>
+      <div class="meta">${p.tags.map(t=>`<span class="tag">${t}</span>`).join("")}<span class="tag">${cur}</span></div>
+      <div class="actions">${actions}</div>
+    </article>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-take]").forEach(btn=>{
+    btn.onclick = ()=>{
+      if(!DA_WALLET.hasActiveCredits()){ location.href="index.html#projects"; return; }
+      if(!DA_WALLET.useCredit()){ alert("No bid credits left. Pay £200 again this month."); render(); return; }
+      DA_WALLET.setProjectDecision(btn.dataset.take, "taken");
+      DA_PLATFORM.pushActivity({ type:"project", title:"Bid placed "+btn.dataset.take, detail:"1 credit used · £200 access active" });
+      render();
+    };
+  });
+  grid.querySelectorAll("[data-skip]").forEach(btn=>{
+    btn.onclick = ()=>{
+      if(!DA_WALLET.hasActiveCredits()){ location.href="index.html#projects"; return; }
+      DA_WALLET.setProjectDecision(btn.dataset.skip, "skipped");
+      render();
+    };
+  });
+}
+
+tier.onchange = sort.onchange = render;
+document.getElementById("q").oninput = render;
+render();
+</script>
+</body>
+</html>

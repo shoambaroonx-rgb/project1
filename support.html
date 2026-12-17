@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support — DevArion Solution</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#0f766e;--accent2:#115e59}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;text-decoration:none}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:22px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.avatar{width:34px;height:34px;border-radius:8px;background:#ecfdf5;color:#0f766e;display:grid;place-items:center;font-weight:700;font-size:13px;text-decoration:none;border:1px solid #a7f3d0}
+.shell{max-width:1180px;margin:0 auto;padding:28px 20px 64px;display:grid;grid-template-columns:220px 1fr;gap:28px}
+.side{position:sticky;top:88px;align-self:start}
+.side h2{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af}
+.side p{margin:0 0 16px;font-size:13px;color:var(--muted);line-height:1.4}
+.side a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:#374151;font-size:14px;font-weight:500;margin-bottom:2px}
+.side a:hover{background:#fff}
+.side a.on{background:#fff;color:var(--accent);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid var(--line)}
+.main h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.lead{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.5;max-width:640px}
+.warn{
+  margin-bottom:16px;padding:12px 14px;border-radius:10px;border:1px solid #fde68a;
+  background:#fffbeb;color:#92400e;font-size:13px;line-height:1.45
+}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.chat{
+  background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  display:flex;flex-direction:column;min-height:560px
+}
+.chat-h{
+  padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fafafa
+}
+.chat-h strong{display:block;font-size:14px}
+.chat-h span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:11px;font-weight:700;border:1px solid #a7f3d0}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:#10b981}
+.msgs{flex:1;padding:18px;overflow:auto;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#f8fafc,#fff)}
+.msg{max-width:85%;padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.5}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);color:#111827}
+.msg.user{align-self:flex-end;background:#0f766e;color:#fff;border:1px solid #0f766e}
+.msg .meta{display:block;font-size:10px;margin-top:6px;opacity:.7;font-family:"IBM Plex Mono",monospace}
+.msg.strict{border-color:#fecaca;background:#fef2f2}
+.typing{align-self:flex-start;font-size:12px;color:#6b7280;padding:0 4px;display:none}
+.typing.show{display:block}
+.composer{display:flex;gap:8px;padding:14px;border-top:1px solid var(--line);background:#fff}
+.composer input{
+  flex:1;height:42px;border:1px solid #d1d5db;border-radius:10px;padding:0 12px;font-size:14px;font-family:inherit
+}
+.composer input:focus{outline:none;border-color:#5eead4;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.composer button{
+  height:42px;padding:0 16px;border:none;border-radius:10px;background:var(--accent);color:#fff;
+  font-weight:700;font-size:13px;cursor:pointer;font-family:inherit
+}
+.composer button:hover{background:var(--accent2)}
+.composer button:disabled{opacity:.55;cursor:not-allowed}
+.quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px;background:#fff}
+.quick button{
+  height:32px;padding:0 10px;border-radius:999px;border:1px solid #d1d5db;background:#fff;
+  font-size:12px;font-weight:650;cursor:pointer;font-family:inherit;color:#374151
+}
+.quick button:hover{border-color:#99f6e4;background:#f0fdfa}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px}
+.card p,.card li{font-size:13px;color:var(--muted);line-height:1.5}
+.card ul{margin:0;padding-left:18px}
+.card li{margin-bottom:6px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
+@media(max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .side{display:flex;gap:6px;flex-wrap:wrap}
+  .side h2,.side p{display:none}
+  .layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="index.html#commissions">Commissions</a>
+    <a href="index.html#projects">Projects</a>
+    <a class="on" href="support.html">Support</a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="avatar" href="profile.html">AR</a>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <h2>Account</h2>
+    <p>Partner assistance desk</p>
+    <a href="profile.html">Profile</a>
+    <a href="subscription.html">Billing</a>
+    <a href="withdraw.html">Payouts</a>
+    <a class="on" href="support.html">Support</a>
+    <a href="settings.html">Settings</a>
+  </aside>
+
+  <main class="main">
+    <h1>Support</h1>
+
+    <div class="layout">
+      <section class="chat">
+        <div class="chat-h">
+          <div>
+            <strong>DevArion Support</strong>
+            <span>Partner help centre</span>
+          </div>
+          <span class="badge">Online</span>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div class="typing" id="typing">Typing…</div>
+        <div class="quick" id="quick">
+          <button type="button" data-q="I need help with my payout">Payouts</button>
+          <button type="button" data-q="Question about my billing">Billing</button>
+          <button type="button" data-q="Help with my account profile">Account</button>
+          <button type="button" data-q="How do project offers work?">Projects</button>
+        </div>
+        <form class="composer" id="form">
+          <input id="input" placeholder="Type your message…" maxlength="400" autocomplete="off">
+          <button type="submit" id="sendBtn">Send</button>
+        </form>
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3>How we can help</h3>
+          <ul>
+            <li>Account and profile updates</li>
+            <li>Billing and invoices</li>
+            <li>Payout status questions</li>
+            <li>Project marketplace access</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Business hours</h3>
+          <p>Monday–Friday, 9:00–18:00 (UK). Messages outside hours are answered in order received.</p>
+        </div>
+        <div class="card">
+          <h3>Useful links</h3>
+          <p style="margin:0 0 8px"><a href="withdraw.html" style="color:#0f766e;font-weight:650;text-decoration:none">Payouts</a></p>
+          <p style="margin:0 0 8px"><a href="subscription.html" style="color:#0f766e;font-weight:650;text-decoration:none">Billing</a></p>
+          <p style="margin:0"><a href="profile.html" style="color:#0f766e;font-weight:650;text-decoration:none">Profile</a></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="wallet.js"></script>
+<script>
+const msgs = document.getElementById("msgs");
+const typing = document.getElementById("typing");
+const form = document.getElementById("form");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
+const CHAT_KEY = "da_support_chat";
+const CHAT_TTL_MS = 60 * 60 * 1000; /* auto-clear after 1 hour */
+let busy = false;
+let chatLog = [];
+
+function nowStamp(ts){
+  return new Date(ts || Date.now()).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+}
+
+function saveChat(){
+  try{
+    localStorage.setItem(CHAT_KEY, JSON.stringify({ startedAt: chatLog[0]?.at || Date.now(), messages: chatLog }));
+  }catch(_){}
+}
+
+function clearChat(resetWelcome){
+  chatLog = [];
+  msgs.innerHTML = "";
+  try{ localStorage.removeItem(CHAT_KEY); }catch(_){}
+  if(resetWelcome){
+    addMsg("Welcome to DevArion Solution — how can I help you?", "bot", false);
+  }
+}
+
+function isChatExpired(startedAt){
+  return !startedAt || (Date.now() - Number(startedAt) >= CHAT_TTL_MS);
+}
+
+function loadChat(){
+  try{
+    const raw = localStorage.getItem(CHAT_KEY);
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(isChatExpired(data.startedAt)){
+      localStorage.removeItem(CHAT_KEY);
+      return false;
+    }
+    chatLog = Array.isArray(data.messages) ? data.messages : [];
+    msgs.innerHTML = "";
+    chatLog.forEach(m=>{
+      const el = document.createElement("div");
+      el.className = "msg " + m.who + (m.strict ? " strict" : "");
+      el.innerHTML = m.text + `<span class="meta">${m.who === "bot" ? "Support · " : ""}${nowStamp(m.at)}</span>`;
+      msgs.appendChild(el);
+    });
+    msgs.scrollTop = msgs.scrollHeight;
+    return chatLog.length > 0;
+  }catch(_){
+    return false;
+  }
+}
+
+function addMsg(text, who, strict){
+  const at = Date.now();
+  chatLog.push({ text, who, strict: !!strict, at });
+  const el = document.createElement("div");
+  el.className = "msg " + who + (strict ? " strict" : "");
+  el.innerHTML = text + `<span class="meta">${who === "bot" ? "Support · " : ""}${nowStamp(at)}</span>`;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+  saveChat();
+}
+
+function pickReply(raw){
+  const q = String(raw||"").toLowerCase();
+  const locked = typeof DA_WALLET !== "undefined" && DA_WALLET.isWithdrawLocked();
+
+  if(/unlock|open.*withdraw|enable.*payout|lock hata|withdraw.*lock/.test(q)){
+    return {
+      strict: true,
+      text: `Thanks for reaching out.<br><br>We're unable to change payout access from chat. Please review the status shown in <a href="withdraw.html" style="color:#0f766e;font-weight:650">Payouts</a>. If a review is required, our finance team will follow up — this can take several business days.`
+    };
+  }
+  if(/multiple|again|dobara|2nd|second|bar bar|apply/.test(q)){
+    return {
+      strict: true,
+      text: `Noted.<br><br>Repeat payout requests aren't processed while a previous request is under review${locked ? ", and your payouts are currently restricted" : ""}. Please wait for the current status to update in Payouts before trying again.`
+    };
+  }
+  if(/reject|rejected|auto-reject|fail|1 hour|1h|hour/.test(q)){
+    return {
+      strict: true,
+      text: `I can see you're asking about a payout decision.<br><br>Declined requests return funds to your available balance. You can check the latest status under Payouts. We can't reverse a completed review decision from this chat.`
+    };
+  }
+  if(/paid|payment|money|payout|withdraw|balance|9200|7500|tirefaster/.test(q)){
+    return {
+      strict: true,
+      text: `For payout timing, please check <a href="withdraw.html" style="color:#0f766e;font-weight:650">Payouts</a> for the live status of your request.<br><br>${locked ? "Your account currently shows a payout restriction, so new requests can't be submitted until that's cleared. " : ""}We can't confirm exact settlement dates here.`
+    };
+  }
+  if(/account|profile|name|email|phone/.test(q)){
+    return {
+      strict: false,
+      text: `You can update personal and company details in <a href="profile.html" style="color:#0f766e;font-weight:650">Profile</a>. If something won't save, tell me which field you're changing.`
+    };
+  }
+  if(/project|offer|bid|marketplace|credit/.test(q)){
+    return {
+      strict: false,
+      text: `Project offers are in the marketplace. Bidding needs an active monthly plan — see <a href="subscription.html" style="color:#0f766e;font-weight:650">Billing</a> if access looks locked.`
+    };
+  }
+  if(/hello|hi|salam|hey|help/.test(q)){
+    return {
+      strict: false,
+      text: `Hi — happy to help. What do you need today: payouts, billing, or your account?`
+    };
+  }
+  if(/billing|£200|200|invoice|subscription/.test(q)){
+    return {
+      strict: false,
+      text: `Billing and invoices are in <a href="subscription.html" style="color:#0f766e;font-weight:650">Billing</a>. Monthly partner access is £200. Refunds aren't handled in chat — reply here if a charge looks wrong and we'll log it.`
+    };
+  }
+  return {
+    strict: false,
+    text: `Thanks — I've noted your message. Could you share a bit more detail so I can point you to the right place? For payouts use the Payouts page; for invoices use Billing.`
+  };
+}
+
+function delayMs(){
+  // Intentionally late: 18–55s
+  return 18000 + Math.floor(Math.random() * 37000);
+}
+
+async function botReply(userText){
+  busy = true;
+  sendBtn.disabled = true;
+  typing.classList.add("show");
+  msgs.scrollTop = msgs.scrollHeight;
+  const wait = delayMs();
+  await new Promise(r => setTimeout(r, wait));
+  typing.classList.remove("show");
+  const reply = pickReply(userText);
+  addMsg(reply.text, "bot", reply.strict);
+  busy = false;
+  sendBtn.disabled = false;
+}
+
+form.onsubmit = e=>{
+  e.preventDefault();
+  if(busy) return;
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = "";
+  addMsg(text.replace(/</g,"&lt;"), "user", false);
+  if(typeof DA_WALLET !== "undefined" && DA_WALLET.logAction){
+    DA_WALLET.logAction("support", "Support message sent", text.slice(0,120));
+  }
+  botReply(text);
+};
+
+document.getElementById("quick").onclick = e=>{
+  const btn = e.target.closest("button[data-q]");
+  if(!btn || busy) return;
+  input.value = btn.getAttribute("data-q");
+  form.requestSubmit();
+};
+
+if(!loadChat()){
+  addMsg("Welcome to DevArion Solution — how can I help you?", "bot", false);
+}
+
+setInterval(()=>{
+  try{
+    const raw = localStorage.getItem(CHAT_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    if(isChatExpired(data.startedAt)) clearChat(true);
+  }catch(_){}
+}, 30000);
+</script>
+</body>
+</html>

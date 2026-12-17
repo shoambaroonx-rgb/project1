@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billing — DevArion Solution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f6; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
+  --panel:#fff; --accent:#0f766e; --accent2:#115e59; --soft:#f0fdfa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{
+  height:64px;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20
+}
+.logo{display:flex;align-items:center;text-decoration:none}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:22px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.avatar{width:34px;height:34px;border-radius:8px;background:#ecfdf5;color:#0f766e;display:grid;place-items:center;font-weight:700;font-size:13px;text-decoration:none;border:1px solid #a7f3d0}
+
+.shell{max-width:1120px;margin:0 auto;padding:28px 20px 64px;display:grid;grid-template-columns:220px 1fr;gap:28px}
+.side{position:sticky;top:88px;align-self:start}
+.side h2{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af}
+.side p{margin:0 0 16px;font-size:13px;color:var(--muted);line-height:1.4}
+.side a{
+  display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:#374151;
+  font-size:14px;font-weight:500;margin-bottom:2px
+}
+.side a:hover{background:#fff}
+.side a.on{background:#fff;color:var(--accent);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid var(--line)}
+
+.main h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.lead{margin:0 0 22px;color:var(--muted);font-size:14px}
+
+.grid2{display:grid;grid-template-columns:1.4fr .9fr;gap:16px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.card h3{margin:0 0 14px;font-size:15px;font-weight:650}
+.plan-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.plan-name{font-size:18px;font-weight:700}
+.plan-meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:#ecfdf5;color:#047857;font-size:12px;font-weight:650;border:1px solid #a7f3d0
+}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:#10b981}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.kv .lbl{font-size:12px;color:var(--muted)}
+.kv .val{font-size:14px;font-weight:650;margin-top:3px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:13px}
+
+.pay-card{
+  border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;background:#fafafa
+}
+.chip{width:40px;height:26px;border-radius:5px;background:linear-gradient(135deg,#1f2937,#4b5563)}
+.pay-card strong{display:block;font-size:14px}
+.pay-card span{font-size:12px;color:var(--muted)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:8px;
+  border:1px solid var(--line);background:#fff;color:#111827;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2)}
+.btn:hover{background:#f9fafb}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;
+  padding:12px 16px;background:#f9fafb;border-bottom:1px solid var(--line);font-weight:650
+}
+td{padding:14px 16px;border-bottom:1px solid #f3f4f6;font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+.inv{font-weight:650}
+.muted{color:var(--muted)}
+.amt{font-weight:700;font-variant-numeric:tabular-nums}
+.status{
+  display:inline-flex;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;
+  background:#ecfdf5;color:#047857
+}
+.link{color:var(--accent);font-weight:650;text-decoration:none;font-size:13px}
+.link:hover{text-decoration:underline}
+.toast{
+  position:fixed;bottom:24px;right:24px;background:#111827;color:#fff;padding:12px 16px;border-radius:10px;
+  font-size:13px;display:none;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.2)
+}
+.toast.show{display:block}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}.side{position:static;display:flex;gap:6px;flex-wrap:wrap}
+  .side h2,.side p{display:none}.side a{margin:0}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="index.html#commissions">Commissions</a>
+    <a href="index.html#projects">Projects</a>
+    <a class="on" href="subscription.html">Billing</a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="avatar" href="profile.html">AR</a>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <h2>Account</h2>
+    <p>Manage your partner workspace</p>
+    <a href="profile.html">Profile</a>
+    <a class="on" href="subscription.html">Billing</a>
+    <a href="withdraw.html">Payouts</a>
+    <a href="support.html">Support</a>
+    <a href="settings.html">Settings</a>
+  </aside>
+
+  <main class="main">
+    <h1>Billing</h1>
+    <p class="lead">Invoices and payment method for your partner workspace. Account active since June 2026.</p>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="plan-row">
+          <div>
+            <div class="plan-name">Partner Project Access</div>
+            <div class="plan-meta">Monthly billing · GBP · Unlocks project offers for the billing period</div>
+          </div>
+          <span class="badge">Active</span>
+        </div>
+        <div class="kv">
+          <div><div class="lbl">Price</div><div class="val">£200.00 / month</div></div>
+          <div><div class="lbl">Member since</div><div class="val">10 Jun 2026</div></div>
+          <div><div class="lbl">Last payment</div><div class="val">29 Sep 2026</div></div>
+          <div><div class="lbl">Next invoice</div><div class="val">10 Oct 2026</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Payment method</h3>
+        <div class="pay-card">
+          <div class="chip"></div>
+          <div>
+            <strong>Visa ending 4242</strong>
+            <span>Expires 08/28 · Default</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="updateCard">Update card</button>
+          <button class="btn" type="button" id="billingEmail">Billing email</button>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5">
+          Billed to <strong style="color:#111827" id="billCompany">DevArion Solution</strong><br>
+          <span id="billAddress">14 Bishopsgate, London EC2N 4AD</span><br>
+          VAT <span class="mono" id="billVat">GB 384 2910 77</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="padding:0;overflow:hidden">
+      <div style="padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h3 style="margin:0">Invoice history</h3>
+          <div class="muted" style="font-size:13px;margin-top:4px">All invoices from account creation · Total paid <strong id="totalPaid">£600.00</strong></div>
+        </div>
+        <button class="btn" type="button" id="exportCsv">Export CSV</button>
+      </div>
+      <div class="table-wrap" style="border:none;border-radius:0">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Billing period</th>
+              <th>Date paid</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txnBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="account.js"></script>
+<script>
+const profile = DA_ACCOUNT.getProfile();
+document.getElementById("billCompany").textContent = profile.legalName || profile.company;
+document.getElementById("billAddress").textContent = [profile.address, profile.address2, profile.city, profile.postcode, profile.country].filter(Boolean).join(", ");
+document.getElementById("billVat").textContent = profile.vat;
+
+const list = DA_ACCOUNT.getSubscriptions();
+document.getElementById("totalPaid").textContent = DA_ACCOUNT.moneyGBP(DA_ACCOUNT.totalPaid());
+
+document.getElementById("txnBody").innerHTML = list.map(t=>`
+  <tr>
+    <td>
+      <div class="inv mono">${t.id}</div>
+      <div class="muted" style="font-size:12px;margin-top:2px">${t.description||""}</div>
+    </td>
+    <td>
+      <div>${t.month}</div>
+      <div class="muted" style="font-size:12px">${t.period||""}</div>
+    </td>
+    <td>${DA_ACCOUNT.formatDate(t.paidAt)}</td>
+    <td>${t.method||"—"}</td>
+    <td><span class="status">${t.status}</span></td>
+    <td class="amt">${DA_ACCOUNT.moneyGBP(t.amount)}</td>
+    <td><a class="link" href="#" data-inv="${t.id}">PDF</a></td>
+  </tr>
+`).join("");
+
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"), 2200);
+}
+
+document.getElementById("txnBody").addEventListener("click", e=>{
+  const a = e.target.closest("[data-inv]");
+  if(!a) return;
+  e.preventDefault();
+  toast("Invoice " + a.dataset.inv + " downloaded");
+});
+document.getElementById("exportCsv").onclick = ()=>{
+  const rows = [["Invoice","Month","Period","Paid","Method","Amount","Auth"]];
+  list.forEach(t=>rows.push([t.id,t.month,t.period,DA_ACCOUNT.formatDate(t.paidAt),t.method,t.amount,t.authCode||""]));
+  const csv = rows.map(r=>r.join(",")).join("\n");
+  const blob = new Blob([csv],{type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "devarion-invoices.csv"; a.click();
+  URL.revokeObjectURL(url);
+  toast("CSV exported");
+};
+document.getElementById("updateCard").onclick = ()=> toast("Card update form opens in production");
+document.getElementById("billingEmail").onclick = ()=> toast("Billing email: " + profile.email);
+</script>
+</body>
+</html>

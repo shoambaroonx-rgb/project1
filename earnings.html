@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earnings</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--green:#047857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:20px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.shell{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+h1{margin:0 0 6px;font-size:26px}
+.lead{margin:0 0 18px;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.stat .val{font-size:22px;font-weight:800;margin-top:4px}
+.highlight{border-color:#c7d2fe;background:linear-gradient(135deg,#f8f9ff,#eef0ff)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.panel-h{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.panel-h h2{margin:0;font-size:16px}
+.panel-h p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.btn{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;padding:12px 16px;background:#f9fafb;border-bottom:1px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid #f3f4f6;font-size:13.5px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
+.amt{font-weight:700}
+.chip{display:inline-flex;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.chip.Available{background:#ecfdf5;color:var(--green)}
+.chip.Paid{background:#eff6ff;color:#1d4ed8}
+.chip.Settled{background:#f3f4f6;color:#374151}
+.source{font-weight:700}
+.note{font-size:12px;color:var(--muted);margin-top:2px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.stats,.bars{grid-template-columns:1fr}}
+.bar-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.track{height:8px;background:#f3f4f6;border-radius:999px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#4f46e5,#818cf8);border-radius:999px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="projects.html">Projects</a>
+    <a class="on" href="earnings.html">Earnings</a>
+    <a href="team.html">Team</a>
+    <a href="withdraw.html">Payouts</a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="btn primary" href="withdraw.html">Withdraw</a>
+</header>
+
+<div class="shell">
+  <h1>Earnings</h1>
+  <p class="lead">Partner commissions and project delivery income. Latest available balance is from <strong>TireFaster</strong> on 29 Sep 2026.</p>
+
+  <div class="stats">
+    <div class="stat highlight"><div class="lbl">Available now</div><div class="val" id="sAvail">$0</div></div>
+    <div class="stat"><div class="lbl">Paid out</div><div class="val" id="sPaid">$0</div></div>
+    <div class="stat"><div class="lbl">Project settled</div><div class="val" id="sSettled">$0</div></div>
+    <div class="stat"><div class="lbl">Lifetime recorded</div><div class="val" id="sTotal">$0</div></div>
+  </div>
+
+  <div class="bars">
+    <div class="bar-card">
+      <strong>By source</strong>
+      <div id="bySource"></div>
+    </div>
+    <div class="bar-card">
+      <strong>TireFaster focus</strong>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0">
+        TireFaster is your active commission partner. <strong>$9,200.00</strong> credited 29 Sep 2026 and ready to withdraw.
+        Earlier TireFaster cycles ($2,700 June · $300 July) were already paid out.
+      </p>
+      <a class="btn primary" style="margin-top:14px" href="withdraw.html">Withdraw TireFaster balance →</a>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-top:14px">
+    <div class="panel-h">
+      <div>
+        <h2>Earnings ledger</h2>
+        <p>All recorded income lines · commissions + deliveries</p>
+      </div>
+      <button class="btn" type="button" id="exportBtn">Export CSV</button>
+    </div>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Ref</th>
+            <th>Source</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script src="platform.js"></script>
+<script src="wallet.js"></script>
+<script>
+const sum = DA_PLATFORM.earningsSummary();
+const liveAvail = typeof DA_WALLET !== "undefined" ? DA_WALLET.getAvailable() : sum.available;
+sAvail.textContent = DA_PLATFORM.moneyUSD(liveAvail);
+sPaid.textContent = DA_PLATFORM.moneyUSD(sum.paid);
+sSettled.textContent = DA_PLATFORM.moneyUSD(sum.settled);
+sTotal.textContent = DA_PLATFORM.moneyUSD(sum.total);
+
+const rows = DA_PLATFORM.earningsLedger();
+const by = {};
+rows.forEach(r=>{ by[r.source]=(by[r.source]||0)+r.amount; });
+const max = Math.max(...Object.values(by),1);
+bySource.innerHTML = Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([name,amt])=>`
+  <div class="bar-row">
+    <div>${name}</div>
+    <div class="track"><div class="fill" style="width:${(amt/max)*100}%"></div></div>
+    <div class="amt">${DA_PLATFORM.moneyUSD(amt).replace(/\.00$/,"")}</div>
+  </div>
+`).join("");
+
+tbody.innerHTML = rows.map(r=>`
+  <tr>
+    <td class="mono">${r.id}</td>
+    <td><div class="source">${r.source}</div><div class="note">${r.note}</div></td>
+    <td>${r.type}</td>
+    <td>${DA_PLATFORM.formatDate(r.at)}</td>
+    <td><span class="chip ${r.status.split(" ")[0]}">${r.status}</span></td>
+    <td class="amt">${DA_PLATFORM.moneyUSD(r.amount)}</td>
+  </tr>
+`).join("");
+
+exportBtn.onclick = ()=>{
+  const csv = [["Ref","Source","Type","Date","Status","Amount"], ...rows.map(r=>[r.id,r.source,r.type,DA_PLATFORM.formatDate(r.at),r.status,r.amount])]
+    .map(r=>r.join(",")).join("\n");
+  const blob = new Blob([csv],{type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "earnings-ledger.csv";
+  a.click();
+};
+</script>
+</body>
+</html>

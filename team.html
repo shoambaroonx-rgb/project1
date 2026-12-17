@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team & users</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--green:#047857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:20px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.shell{max-width:1100px;margin:0 auto;padding:28px 20px 64px}
+h1{margin:0 0 6px;font-size:26px}
+.lead{margin:0 0 18px;color:var(--muted);font-size:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.panel-h{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.panel-h h2{margin:0;font-size:16px}
+.panel-b{padding:18px}
+.btn{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field label{display:block;font-size:12px;font-weight:650;margin-bottom:5px}
+.field input,.field select{width:100%;height:38px;border:1px solid #d1d5db;border-radius:8px;padding:0 10px;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;padding:12px 16px;background:#f9fafb;border-bottom:1px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid #f3f4f6;font-size:13.5px;vertical-align:middle}
+.av{width:34px;height:34px;border-radius:8px;background:#eef0ff;color:#4f46e5;display:grid;place-items:center;font-weight:700;font-size:12px}
+.user{display:flex;gap:10px;align-items:center}
+.user strong{display:block}
+.user span{font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.chip.Active{background:#ecfdf5;color:var(--green)}
+.chip.Invited{background:#fffbeb;color:#b45309}
+.link{background:none;border:none;color:var(--accent);font-weight:650;cursor:pointer;font-size:13px;padding:0}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="projects.html">Projects</a>
+    <a href="earnings.html">Earnings</a>
+    <a class="on" href="team.html">Team</a>
+    <a href="withdraw.html">Payouts</a>
+  </nav>
+  <div class="spacer"></div>
+</header>
+
+<div class="shell">
+  <h1>Team & users</h1>
+  <p class="lead">Workspace members who can view projects, earnings, billing, and payouts. Owner controls access levels.</p>
+
+  <section class="panel">
+    <div class="panel-h">
+      <h2>Invite user</h2>
+      <button class="btn primary" type="button" id="inviteBtn">Send invite</button>
+    </div>
+    <div class="panel-b">
+      <div class="grid">
+        <div class="field"><label>Full name</label><input id="invName" placeholder="Full name"></div>
+        <div class="field"><label>Work email</label><input id="invEmail" type="email" placeholder="name@company.com"></div>
+        <div class="field">
+          <label>Role</label>
+          <select id="invRole">
+            <option>Engineer</option>
+            <option>Delivery lead</option>
+            <option>Finance</option>
+            <option>Auditor</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Access</label>
+          <select id="invAccess">
+            <option>Projects</option>
+            <option>Projects + Earnings</option>
+            <option>Billing + Payouts</option>
+            <option>Read-only</option>
+            <option>Full</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><h2>Members</h2><span style="font-size:13px;color:var(--muted)" id="count"></span></div>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr><th>User</th><th>Role</th><th>Access</th><th>Status</th><th>Last active</th><th></th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script src="platform.js"></script>
+<script>
+function initials(n){
+  const p = String(n||"").trim().split(/\s+/);
+  if(p.length<2) return (p[0]||"U").slice(0,2).toUpperCase();
+  return (p[0][0]+p[p.length-1][0]).toUpperCase();
+}
+function fmt(iso){
+  if(!iso) return "—";
+  return new Date(iso).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+function render(){
+  const team = DA_PLATFORM.getTeam();
+  count.textContent = team.length + " users";
+  tbody.innerHTML = team.map(u=>`
+    <tr>
+      <td><div class="user"><div class="av">${initials(u.name)}</div><div><strong>${u.name}</strong><span>${u.email}</span></div></div></td>
+      <td>${u.role}</td>
+      <td>${u.access}</td>
+      <td><span class="chip ${u.status}">${u.status}</span></td>
+      <td>${fmt(u.lastActive)}</td>
+      <td>${u.role==="Owner"?"":`<button class="link" data-rm="${u.id}">Remove</button>`}</td>
+    </tr>
+  `).join("");
+  tbody.querySelectorAll("[data-rm]").forEach(btn=>{
+    btn.onclick = ()=>{
+      if(!confirm("Remove this user?")) return;
+      DA_PLATFORM.saveTeam(DA_PLATFORM.getTeam().filter(u=>u.id!==btn.dataset.rm));
+      DA_PLATFORM.pushActivity({type:"team", title:"User removed", detail:btn.dataset.rm});
+      render();
+    };
+  });
+}
+inviteBtn.onclick = ()=>{
+  const name = invName.value.trim();
+  const email = invEmail.value.trim();
+  if(!name || !email) return alert("Enter name and email.");
+  const team = DA_PLATFORM.getTeam();
+  team.push({
+    id:"U-"+Date.now().toString().slice(-5),
+    name, email,
+    role: invRole.value,
+    access: invAccess.value,
+    status: "Invited",
+    lastActive: null
+  });
+  DA_PLATFORM.saveTeam(team);
+  DA_PLATFORM.pushActivity({type:"team", title:"Invited "+name, detail:email+" · "+invRole.value});
+  invName.value = ""; invEmail.value = "";
+  render();
+};
+render();
+</script>
+</body>
+</html>

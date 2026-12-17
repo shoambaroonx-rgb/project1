@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payouts</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--green:#047857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;text-decoration:none}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:22px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.avatar{width:34px;height:34px;border-radius:8px;background:#eef0ff;color:#4f46e5;display:grid;place-items:center;font-weight:700;font-size:13px;text-decoration:none;border:1px solid #c7d2fe;cursor:pointer;border:none;font-family:inherit}
+.account-wrap{position:relative}
+.account-menu{position:absolute;top:42px;right:0;width:260px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.12);display:none;z-index:50;overflow:hidden}
+.account-menu.show{display:block}
+.account-menu a{display:block;padding:11px 14px;text-decoration:none;color:#374151;font-size:14px;font-weight:500;border-bottom:1px solid #f3f4f6}
+.account-menu a:hover{background:#f9fafb;color:var(--accent)}
+.shell{max-width:1120px;margin:0 auto;padding:28px 20px 64px;display:grid;grid-template-columns:220px 1fr;gap:28px}
+.side{position:sticky;top:88px;align-self:start}
+.side h2{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af}
+.side p{margin:0 0 16px;font-size:13px;color:var(--muted)}
+.side a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:#374151;font-size:14px;font-weight:500;margin-bottom:2px}
+.side a.on{background:#fff;color:var(--accent);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid var(--line)}
+.main h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.lead{margin:0 0 22px;color:var(--muted);font-size:14px;line-height:1.55}
+.global-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:11px;font-weight:700;margin-bottom:14px
+}
+.payout-layout{display:grid;grid-template-columns:1fr 300px;gap:16px}
+@media(max-width:900px){.payout-layout{grid-template-columns:1fr}}
+.rail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.rail{
+  border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff;
+  text-align:left;transition:border-color .15s,box-shadow .15s
+}
+.rail:hover{border-color:#c7d2fe}
+.rail.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12);background:#fafaff}
+.rail strong{display:block;font-size:13px;margin-bottom:2px}
+.rail span{font-size:11px;color:var(--muted);line-height:1.35}
+.form-section{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.form-section h4{margin:0 0 12px;font-size:13px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em}
+.field .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.35}
+.input-wrap{position:relative}
+.input-wrap .prefix{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:#6b7280
+}
+.input-wrap input{padding-left:28px}
+.side-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;height:fit-content}
+.side-card h4{margin:0 0 10px;font-size:14px}
+.side-list{list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted);line-height:1.55}
+.side-list li{padding:8px 0;border-bottom:1px solid #f3f4f6;display:flex;gap:8px}
+.side-list li:last-child{border-bottom:none}
+.side-list li:before{content:"✓";color:var(--green);font-weight:700;flex-shrink:0}
+.settlement{
+  margin-top:14px;padding:12px;border-radius:8px;background:#f9fafb;border:1px solid var(--line);
+  font-size:12px;color:var(--muted);line-height:1.45
+}
+.settlement strong{color:var(--ink)}
+.saved-method{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;background:#f9fafb;margin-bottom:16px
+}
+.saved-method .icon{width:40px;height:28px;border-radius:5px;background:linear-gradient(135deg,#1e3a5f,#2563eb);flex-shrink:0}
+.saved-method strong{display:block;font-size:13px}
+.saved-method span{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card .lbl{font-size:12px;color:var(--muted)}
+.card .val{font-size:26px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.card .sub{font-size:12px;color:var(--muted);margin-top:6px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.panel-h{padding:16px 20px;border-bottom:1px solid var(--line)}
+.panel-h h3{margin:0;font-size:15px}
+.panel-h p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.panel-b{padding:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:12px;font-weight:650;margin-bottom:6px}
+.field input,.field select{width:100%;height:40px;border:1px solid #d1d5db;border-radius:8px;padding:0 11px;font-size:14px}
+.field.full{grid-column:1/-1}
+.btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;padding:12px 16px;background:#f9fafb;border-bottom:1px solid var(--line);font-weight:650}
+td{padding:14px 16px;border-bottom:1px solid #f3f4f6;font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
+.amt{font-weight:700;font-variant-numeric:tabular-nums}
+.status{display:inline-flex;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.status.paid{background:#ecfdf5;color:var(--green)}
+.status.withdrawing{background:#fffbeb;color:#b45309}
+.status.rejected{background:#fef2f2;color:#b91c1c}
+.link{color:var(--accent);font-weight:650;text-decoration:none;font-size:13px;cursor:pointer;background:none;border:none;padding:0}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-backdrop.show{display:flex}
+.modal{width:min(420px,100%);background:#fff;border-radius:12px;padding:20px}
+.modal h3{margin:0 0 14px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:14px}
+.row span{color:var(--muted)}
+.processing{display:none;text-align:center;padding:30px}
+.processing.show{display:block}
+.spin{width:40px;height:40px;border:3px solid #e5e7eb;border-top-color:var(--accent);border-radius:50%;margin:0 auto 12px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lock-banner{
+  display:none;margin-bottom:14px;padding:16px 18px;border-radius:12px;
+  border:1px solid #fecaca;background:#fef2f2;color:#7f1d1d
+}
+.lock-banner.show{display:block}
+.lock-banner strong{display:block;font-size:14px;margin-bottom:4px}
+.lock-banner p{margin:0;font-size:13px;line-height:1.5;color:#991b1b}
+.lock-banner a{color:#4f46e5;font-weight:700;text-decoration:none}
+.lock-banner a:hover{text-decoration:underline}
+.link-btn{background:none;border:none;color:#4f46e5;font-weight:700;cursor:pointer;text-decoration:underline;padding:0;font-size:inherit;font-family:inherit}
+.pay-modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;
+  z-index:200;padding:16px
+}
+.pay-modal-backdrop.show{display:flex}
+.pay-modal{width:min(420px,100%);background:#fff;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.18);overflow:hidden}
+.pay-modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.pay-modal-head h3{margin:0;font-size:18px}
+.pay-modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280}
+.pay-modal-body{padding:20px}
+.pay-amount{font-size:32px;font-weight:800;margin:8px 0 4px}
+.pay-note{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.45}
+.pay-field{margin-bottom:12px}
+.pay-field label{display:block;font-size:12px;font-weight:650;color:#374151;margin-bottom:6px}
+.pay-field input{width:100%;height:42px;border:1px solid #d1d5db;border-radius:8px;padding:0 12px;font-size:14px;box-sizing:border-box}
+.pay-actions{display:flex;gap:10px;margin-top:18px}
+.pay-actions button{flex:1;height:44px;border-radius:8px;font-weight:650;font-size:14px;cursor:pointer;border:1px solid transparent;font-family:inherit}
+.pay-cancel{background:#fff;border-color:#d1d5db!important;color:#374151}
+.pay-confirm{background:var(--accent);color:#fff}
+.pay-processing{display:none;text-align:center;padding:12px 0 4px}
+.pay-processing.show{display:block}
+.pay-spin{
+  width:40px;height:40px;border:3px solid #e5e7eb;border-top-color:var(--accent);border-radius:50%;
+  margin:0 auto 12px;animation:spin .8s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.side{display:flex;gap:6px;flex-wrap:wrap}.side h2,.side p{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="index.html#commissions">Commissions</a>
+    <a href="index.html#projects">Projects</a>
+    <a class="on" href="withdraw.html">Payouts</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="account-wrap">
+    <button type="button" class="avatar" id="avatarBtn">AR</button>
+    <div class="account-menu" id="accountMenu">
+      <a href="profile.html">Profile</a>
+      <a href="subscription.html">Billing</a>
+      <a href="withdraw.html">Payouts</a>
+      <a href="support.html">Support</a>
+      <a href="settings.html">Settings</a>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <h2>Account</h2>
+    <p>Payouts & balance</p>
+    <a href="profile.html">Profile</a>
+    <a href="subscription.html">Billing</a>
+    <a class="on" href="withdraw.html">Payouts</a>
+    <a href="support.html">Support</a>
+    <a href="settings.html">Settings</a>
+  </aside>
+
+  <main class="main">
+    <h1>Payouts</h1>
+    <p class="lead">Request a payout to your bank or card. Most transfers arrive within <strong>1–3 business days</strong>.</p>
+
+    <div class="lock-banner" id="lockBanner">
+      <strong id="lockTitle">Withdrawals locked</strong>
+      <p id="lockText">Pay £200 monthly partner access first, then you can request a payout. <button type="button" class="link-btn" id="openBillPayStatic">Pay £200 · Billing</button></p>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;border-color:#c7d2fe;background:linear-gradient(135deg,#f8f9ff,#eef0ff)">
+      <div class="lbl">Latest credit received</div>
+      <div class="val" style="font-size:22px" id="creditAmount">$7,500.00</div>
+      <div class="sub" id="creditMeta">TireFaster · Received 29 Sep 2026 · Ref TF-PAY-20260929</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="lbl">Available balance</div>
+        <div class="val" id="availableBalance">$0.00</div>
+        <div class="sub" id="lockedNote"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Total paid out</div>
+        <div class="val" id="totalPaidOut">$0.00</div>
+        <div class="sub">Since June 2026</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-h">
+        <h3>Request payout</h3>
+        <p>Submit your amount and payout details. Settlement usually completes in 1–3 business days.</p>
+      </div>
+      <div class="panel-b" id="formWrap">
+        <form id="withdrawForm">
+          <div class="payout-layout">
+            <div>
+              <div class="saved-method" id="savedMethod">
+                <div class="icon"></div>
+                <div>
+                  <strong id="savedLabel">HSBC UK · International wire</strong>
+                  <span id="savedMeta">Account ending 9012 · SWIFT HBUKGB4B</span>
+                </div>
+              </div>
+
+              <label style="font-size:12px;font-weight:650;color:#374151;display:block;margin-bottom:8px">Payout region</label>
+              <div class="field" style="margin-bottom:14px">
+                <select id="region">
+                  <option value="uk">United Kingdom</option>
+                  <option value="us">United States</option>
+                  <option value="eu">European Union (SEPA)</option>
+                  <option value="pk">Pakistan</option>
+                  <option value="ae">United Arab Emirates</option>
+                  <option value="other">Other · SWIFT wire</option>
+                </select>
+              </div>
+
+              <label style="font-size:12px;font-weight:650;color:#374151;display:block;margin-bottom:8px">Transfer rail</label>
+              <div class="rail-grid" id="railGrid">
+                <button type="button" class="rail on" data-rail="wire">
+                  <strong>International wire</strong>
+                  <span>SWIFT · 1–3 business days · Global</span>
+                </button>
+                <button type="button" class="rail" data-rail="local">
+                  <strong>Local bank transfer</strong>
+                  <span>Domestic clearing · Same/next day</span>
+                </button>
+                <button type="button" class="rail" data-rail="sepa">
+                  <strong>SEPA transfer</strong>
+                  <span>Eurozone · 1 business day</span>
+                </button>
+                <button type="button" class="rail" data-rail="card">
+                  <strong>Debit card</strong>
+                  <span>Visa / Mastercard · Instant review</span>
+                </button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label>Payout amount</label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input id="amount" type="number" min="10" step="0.01" value="" required>
+                  </div>
+                  <span class="hint" id="amountHint">USD · converted at settlement rate for local currency</span>
+                </div>
+                <div class="field">
+                  <label>Settlement currency</label>
+                  <select id="settleCurrency">
+                    <option value="USD">USD — US Dollar</option>
+                    <option value="GBP">GBP — British Pound</option>
+                    <option value="EUR">EUR — Euro</option>
+                    <option value="PKR">PKR — Pakistani Rupee</option>
+                    <option value="AED">AED — UAE Dirham</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-section" id="bankSection">
+                <h4>Beneficiary details</h4>
+                <div class="form-grid">
+                  <div class="field full">
+                    <label>Account holder name</label>
+                    <input id="holderName" value="Ahmed Raza" placeholder="Legal name on bank account">
+                  </div>
+                  <div class="field">
+                    <label>Bank name</label>
+                    <input id="bankName" placeholder="e.g. HSBC, Chase, HBL, Emirates NBD">
+                  </div>
+                  <div class="field" id="fieldSwift">
+                    <label>SWIFT / BIC</label>
+                    <input id="swift" placeholder="HBUKGB4B" class="mono">
+                  </div>
+                  <div class="field full" id="fieldIban">
+                    <label>IBAN / Account number</label>
+                    <input id="iban" placeholder="GB29 HBUK 6016 1331 9268 19" class="mono">
+                    <span class="hint" id="accountHint">IBAN for UK/EU · Account no. for US/PK local rails</span>
+                  </div>
+                  <div class="field" id="fieldRouting" style="display:none">
+                    <label>Routing / Sort code</label>
+                    <input id="routing" placeholder="40-05-15" class="mono">
+                  </div>
+                  <div class="field" id="fieldCountry">
+                    <label>Bank country</label>
+                    <input id="bankCountry" readonly>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section" id="cardSection" style="display:none">
+                <h4>Card details</h4>
+                <div class="form-grid">
+                  <div class="field full">
+                    <label>Name on card</label>
+                    <input id="cardName" placeholder="As printed on card">
+                  </div>
+                  <div class="field full">
+                    <label>Card number</label>
+                    <input id="cardNumber" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" class="mono">
+                  </div>
+                  <div class="field">
+                    <label>Expiry</label>
+                    <input id="expiry" placeholder="MM/YY" maxlength="5">
+                  </div>
+                  <div class="field">
+                    <label>CVV</label>
+                    <input id="cvv" inputmode="numeric" maxlength="4" placeholder="•••">
+                  </div>
+                </div>
+              </div>
+
+              <div class="settlement" id="settlementNote">
+                <strong>Estimated arrival:</strong> 1–3 business days via SWIFT to United Kingdom. No Pakistan-only restrictions — same flow works for all supported regions.
+              </div>
+
+              <div class="settlement" id="feeSummary" style="margin-top:10px;background:#fffbeb;border-color:#fde68a">
+                <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+                  <span>Payout amount</span>
+                  <strong id="feePayoutAmt">$0.00</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+                  <span>Withdrawal fee</span>
+                  <strong id="feeLineAmt">$113.00</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid #fde68a">
+                  <span><strong>Total from balance</strong></span>
+                  <strong id="feeTotalAmt">$0.00</strong>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn primary" id="submitBtn">Submit payout · $0.00</button>
+              </div>
+            </div>
+
+            <aside class="side-card">
+              <h4>Supported worldwide</h4>
+              <ul class="side-list">
+                <li>United Kingdom · Faster Payments & SWIFT</li>
+                <li>United States · ACH & wire</li>
+                <li>European Union · SEPA Instant</li>
+                <li>Pakistan · IBFT & SWIFT</li>
+                <li>UAE · Local AED transfer</li>
+                <li>150+ additional countries</li>
+              </ul>
+              <div class="settlement" style="margin-top:12px">
+                <strong>Delivery:</strong> Most payouts arrive in 1–3 business days after submission.
+              </div>
+            </aside>
+          </div>
+        </form>
+      </div>
+      <div class="processing" id="processingView">
+        <div class="spin"></div>
+        <strong>Withdrawing…</strong>
+      </div>
+    </section>
+
+    <section class="panel" style="padding:0">
+      <div class="panel-h" style="border-bottom:1px solid var(--line)">
+        <h3>Payout history</h3>
+        <p>Monthly transfers · click a row for details</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Period</th>
+              <th>Date</th>
+              <th>Destination</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="payoutTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Payout details</h3>
+    <div id="modalBody"></div>
+    <button class="btn" style="margin-top:14px;width:100%" id="closeModal">Close</button>
+  </div>
+</div>
+
+<div class="pay-modal-backdrop" id="billPayModal">
+  <div class="pay-modal">
+    <div class="pay-modal-head">
+      <h3>Partner billing</h3>
+      <button type="button" class="pay-modal-close" id="closeBillPay" aria-label="Close">×</button>
+    </div>
+    <div class="pay-modal-body" id="billPayForm">
+      <div style="font-size:13px;color:#6b7280">Monthly partner access · GBP</div>
+      <div class="pay-amount">£200</div>
+      <p class="pay-note">Pay your monthly bill to unlock payout requests on this account.</p>
+      <div class="pay-field">
+        <label for="billCardName">Cardholder name</label>
+        <input id="billCardName" placeholder="Name on card" autocomplete="cc-name">
+      </div>
+      <div class="pay-field">
+        <label for="billCardNumber">Card number</label>
+        <input id="billCardNumber" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="pay-field">
+          <label for="billExpiry">Expiry</label>
+          <input id="billExpiry" inputmode="numeric" maxlength="5" placeholder="MM/YY" autocomplete="cc-exp">
+        </div>
+        <div class="pay-field">
+          <label for="billCvv">CVV</label>
+          <input id="billCvv" inputmode="numeric" maxlength="4" placeholder="123" autocomplete="cc-csc">
+        </div>
+      </div>
+      <div class="pay-actions">
+        <button type="button" class="pay-cancel" id="cancelBillPay">Cancel</button>
+        <button type="button" class="pay-confirm" id="confirmBillPay">Proceed · Pay £200</button>
+      </div>
+    </div>
+    <div class="pay-modal-body pay-processing" id="billPayProcessing">
+      <div class="pay-spin"></div>
+      <strong>Processing payment…</strong>
+      <p class="pay-note" style="margin:8px 0 0">Please wait while we confirm your bill payment.</p>
+    </div>
+  </div>
+</div>
+
+<script src="wallet.js"></script>
+<script src="account.js"></script>
+<script>
+const accountMenu = document.getElementById("accountMenu");
+avatarBtn.onclick = e=>{ e.stopPropagation(); accountMenu.classList.toggle("show"); };
+document.onclick = ()=> accountMenu.classList.remove("show");
+accountMenu.onclick = e=> e.stopPropagation();
+
+DA_WALLET.ensurePayoutHistory();
+const earning = DA_WALLET.getLatestEarning();
+document.getElementById("creditAmount").textContent = DA_WALLET.money(earning.amount);
+document.getElementById("creditMeta").textContent =
+  `${earning.company} · Received ${fmtDate(earning.receivedAt)} · Ref ${earning.ref}`;
+
+function fmtDate(iso){
+  return new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+}
+
+function statusLabel(s){
+  if(s==="paid") return `<span class="status paid">Paid</span>`;
+  if(s==="withdrawing") return `<span class="status withdrawing">Withdrawing</span>`;
+  return `<span class="status rejected">Rejected</span>`;
+}
+
+function refreshBalance(){
+  const available = DA_WALLET.getAvailable();
+  const locked = DA_WALLET.getLockedAmount(DA_WALLET.processExpired());
+  const maxNet = DA_WALLET.maxWithdrawNet(available);
+  const fee = DA_WALLET.getWithdrawFee();
+  availableBalance.textContent = DA_WALLET.money(available);
+  totalPaidOut.textContent = DA_WALLET.money(DA_WALLET.totalPaidOut());
+  amount.max = maxNet;
+  lockedNote.textContent = locked > 0
+    ? DA_WALLET.money(locked) + " locked in pending request"
+    : "Includes " + DA_WALLET.money(fee) + " withdrawal fee · click to use max payout";
+  const current = parseFloat(amount.value);
+  if(!current || current > maxNet){
+    amount.value = maxNet > 0 ? maxNet.toFixed(2) : "0.00";
+  }
+  updateSubmitLabel();
+}
+
+function updateSubmitLabel(){
+  const available = DA_WALLET.getAvailable();
+  const fee = DA_WALLET.getWithdrawFee();
+  const maxNet = DA_WALLET.maxWithdrawNet(available);
+  let amt = parseFloat(amount.value);
+  if(!Number.isFinite(amt) || amt < 0) amt = 0;
+  if(amt > maxNet) amt = maxNet;
+  const total = amt + fee;
+  document.getElementById("feeLineAmt").textContent = DA_WALLET.money(fee);
+  document.getElementById("feePayoutAmt").textContent = DA_WALLET.money(amt);
+  document.getElementById("feeTotalAmt").textContent = DA_WALLET.money(total);
+  submitBtn.textContent = "Submit payout · " + DA_WALLET.money(amt) + " (fee " + DA_WALLET.money(fee) + ")";
+  submitBtn.disabled = amt < 10 || total > available || available <= fee;
+}
+
+function renderTable(openId){
+  refreshBalance();
+  const rows = DA_WALLET.getAllPayoutRecords();
+  payoutTable.innerHTML = rows.map(r=>`
+    <tr data-id="${r.id}" data-kind="${r.kind}">
+      <td class="mono">${r.id}</td>
+      <td><strong>${r.period}</strong></td>
+      <td>${fmtDate(r.paidAt)}</td>
+      <td>${r.destination}</td>
+      <td>${statusLabel(r.status)}</td>
+      <td class="amt">${DA_WALLET.money(r.amount)}</td>
+      <td><button type="button" class="link" data-view="${r.id}">View</button></td>
+    </tr>
+  `).join("");
+
+  payoutTable.querySelectorAll("[data-view]").forEach(btn=>{
+    btn.onclick = ()=> openDetail(btn.dataset.view);
+  });
+  if(openId) openDetail(openId);
+}
+
+function openDetail(id){
+  const paid = DA_WALLET.getPaidPayouts().find(p=>p.id===id);
+  const pending = DA_WALLET.getById(id);
+  const r = paid || pending;
+  if(!r) return;
+
+  if(paid){
+    modalBody.innerHTML = `
+      <div class="row"><span>Reference</span><strong>${r.id}</strong></div>
+      <div class="row"><span>Transfer ref</span><strong class="mono">${r.ref}</strong></div>
+      <div class="row"><span>Period</span><strong>${r.period}</strong></div>
+      <div class="row"><span>Amount</span><strong>${DA_WALLET.money(r.amount)}</strong></div>
+      <div class="row"><span>Destination</span><strong>${r.destination}</strong></div>
+      <div class="row"><span>Date paid</span><strong>${fmtDate(r.paidAt)}</strong></div>
+      <div class="row"><span>Status</span><strong>Paid</strong></div>
+    `;
+  } else {
+    modalBody.innerHTML = `
+      <div class="row"><span>Reference</span><strong>${r.id}</strong></div>
+      <div class="row"><span>Payout amount</span><strong>${DA_WALLET.money(r.amount)}</strong></div>
+      <div class="row"><span>Withdrawal fee</span><strong>${DA_WALLET.money(r.fee != null ? r.fee : DA_WALLET.getWithdrawFee())}</strong></div>
+      <div class="row"><span>Total from balance</span><strong>${DA_WALLET.money(DA_WALLET.withdrawalDebit(r))}</strong></div>
+      <div class="row"><span>Destination</span><strong>${r.destination}</strong></div>
+      <div class="row"><span>Submitted</span><strong>${DA_WALLET.formatDate(r.createdAt)}</strong></div>
+      <div class="row"><span>Status</span><strong>${r.status === "withdrawing" ? "Withdrawing" : "Rejected"}</strong></div>
+      ${r.status==="withdrawing" ? `<p style="font-size:12px;color:#6b7280;margin:12px 0 0">${DA_WALLET.payoutEtaLabel()}</p>` : ""}
+    `;
+  }
+  modal.classList.add("show");
+}
+
+closeModal.onclick = ()=> modal.classList.remove("show");
+modal.onclick = e=>{ if(e.target===modal) modal.classList.remove("show"); };
+
+const REGION_PRESETS = {
+  uk:  { bank:"HSBC UK", swift:"HBUKGB4B", iban:"GB29 HBUK 6016 1331 9268 19", routing:"40-05-15", country:"United Kingdom", currency:"GBP", saved:"HSBC UK · International wire", meta:"Account ending 9012 · SWIFT HBUKGB4B", eta:"1–3 business days via SWIFT to United Kingdom" },
+  us:  { bank:"Chase", swift:"CHASUS33", iban:"**** 4892", routing:"021000021", country:"United States", currency:"USD", saved:"Chase · ACH / Wire", meta:"Account ending 4892 · Routing 021000021", eta:"1–2 business days via ACH or domestic wire" },
+  eu:  { bank:"Deutsche Bank", swift:"DEUTDEFF", iban:"DE89 3704 0044 0532 0130 00", routing:"", country:"Germany (SEPA)", currency:"EUR", saved:"Deutsche Bank · SEPA", meta:"IBAN ending 1300 · SEPA zone", eta:"1 business day via SEPA" },
+  pk:  { bank:"HBL", swift:"HABBPKKA", iban:"PK36 HABB 0000 0001 2345 6789", routing:"", country:"Pakistan", currency:"PKR", saved:"HBL · IBFT / SWIFT", meta:"Account ending 6789 · SWIFT HABBPKKA", eta:"Same day via IBFT or 1–2 days via SWIFT" },
+  ae:  { bank:"Emirates NBD", swift:"EBILAEAD", iban:"AE07 0331 2345 6789 0123 456", routing:"", country:"United Arab Emirates", currency:"AED", saved:"Emirates NBD · Local transfer", meta:"Account ending 3456 · SWIFT EBILAEAD", eta:"Same/next business day via UAE local rail" },
+  other:{ bank:"Standard Chartered", swift:"SCBLGB2L", iban:"GB52 SCBL 6091 0714 8990 00", routing:"", country:"International", currency:"USD", saved:"Standard Chartered · SWIFT wire", meta:"Account ending 8990 · SWIFT SCBLGB2L", eta:"2–5 business days via international SWIFT" }
+};
+
+let activeRail = "wire";
+
+function applyRegion(){
+  const r = REGION_PRESETS[region.value] || REGION_PRESETS.other;
+  bankName.value = r.bank;
+  swift.value = r.swift;
+  iban.value = r.iban;
+  routing.value = r.routing;
+  bankCountry.value = r.country;
+  settleCurrency.value = r.currency;
+  savedLabel.textContent = r.saved;
+  savedMeta.textContent = r.meta;
+  settlementNote.innerHTML = `<strong>Estimated arrival:</strong> ${r.eta}. Works the same for all supported countries — select your region above.`;
+  fieldRouting.style.display = (region.value === "uk" || region.value === "us") ? "block" : "none";
+  accountHint.textContent = region.value === "pk"
+    ? "PK IBAN · Works with HBL, Meezan, UBL, Allied and other local banks"
+    : region.value === "us"
+    ? "US account number · Use with routing number"
+    : "IBAN for UK/EU · Account number for US/PK local rails";
+  updateSubmitLabel();
+}
+
+function setRail(rail){
+  activeRail = rail;
+  document.querySelectorAll(".rail").forEach(el=> el.classList.toggle("on", el.dataset.rail === rail));
+  const isCard = rail === "card";
+  bankSection.style.display = isCard ? "none" : "block";
+  cardSection.style.display = isCard ? "block" : "none";
+  fieldSwift.style.display = (isCard || rail === "local" && region.value === "pk") ? "none" : "block";
+  updateSubmitLabel();
+}
+
+document.querySelectorAll(".rail").forEach(btn=>{
+  btn.onclick = ()=> setRail(btn.dataset.rail);
+});
+
+region.onchange = applyRegion;
+
+amount.addEventListener("input", updateSubmitLabel);
+amount.addEventListener("change", updateSubmitLabel);
+amount.addEventListener("keyup", updateSubmitLabel);
+
+// Click available balance card → fill full balance into amount
+availableBalance.closest(".card").style.cursor = "pointer";
+availableBalance.closest(".card").title = "Use full available balance";
+availableBalance.closest(".card").onclick = ()=>{
+  const maxNet = DA_WALLET.maxWithdrawNet(DA_WALLET.getAvailable());
+  amount.value = maxNet > 0 ? maxNet.toFixed(2) : "0.00";
+  updateSubmitLabel();
+};
+
+cardNumber.oninput = e=>{
+  let v = e.target.value.replace(/\D/g,"").slice(0,16);
+  e.target.value = v.replace(/(\d{4})(?=\d)/g,"$1 ").trim();
+};
+expiry.oninput = e=>{
+  let v = e.target.value.replace(/\D/g,"").slice(0,4);
+  if(v.length > 2) v = v.slice(0,2)+"/"+v.slice(2);
+  e.target.value = v;
+};
+
+applyRegion();
+setRail("wire");
+
+function applyLockUI(){
+  const reason = DA_WALLET.getWithdrawBlockReason();
+  const locked = reason !== null;
+  const banner = document.getElementById("lockBanner");
+  const panel = document.getElementById("formWrap");
+  const title = document.getElementById("lockTitle");
+  const text = document.getElementById("lockText");
+  if(banner) banner.classList.toggle("show", locked);
+  if(locked && title && text){
+    if(reason === "payment"){
+      title.textContent = "Withdrawals locked — payment required";
+      text.innerHTML = `Pay <strong>£200</strong> monthly partner access before requesting a payout. <button type="button" class="link-btn" id="openBillPay">Pay £200 · Billing</button>`;
+      const openBtn = document.getElementById("openBillPay");
+      if(openBtn) openBtn.onclick = openBillPayModal;
+    } else if(reason === "pending"){
+      title.textContent = "Payout in progress";
+      text.innerHTML = `A request is already <strong>Withdrawing</strong>. Check payout history for status.`;
+    } else {
+      title.textContent = "Withdrawals locked";
+      text.innerHTML = `You have already used this month’s payout slot. Pay <strong>£200</strong> again or <a href="support.html">contact Support</a>.`;
+    }
+  }
+  if(locked){
+    if(panel) panel.style.display = "none";
+    submitBtn.disabled = true;
+  } else {
+    if(panel && !processingView.classList.contains("show")) panel.style.display = "block";
+    submitBtn.disabled = false;
+    refreshBalance();
+  }
+}
+
+const billPayModal = document.getElementById("billPayModal");
+const billPayForm = document.getElementById("billPayForm");
+const billPayProcessing = document.getElementById("billPayProcessing");
+
+function openBillPayModal(){
+  if(!billPayModal) return;
+  billPayForm.style.display = "block";
+  billPayProcessing.classList.remove("show");
+  billPayModal.classList.add("show");
+}
+
+function closeBillPayModal(){
+  billPayModal.classList.remove("show");
+  billPayForm.style.display = "block";
+  billPayProcessing.classList.remove("show");
+}
+
+document.getElementById("closeBillPay").onclick = closeBillPayModal;
+document.getElementById("cancelBillPay").onclick = closeBillPayModal;
+billPayModal.onclick = e=>{ if(e.target === billPayModal) closeBillPayModal(); };
+
+document.getElementById("billCardNumber").oninput = e=>{
+  let v = e.target.value.replace(/\D/g,"").slice(0,16);
+  e.target.value = v.replace(/(\d{4})(?=\d)/g,"$1 ").trim();
+};
+document.getElementById("billExpiry").oninput = e=>{
+  let v = e.target.value.replace(/\D/g,"").slice(0,4);
+  if(v.length > 2) v = v.slice(0,2)+"/"+v.slice(2);
+  e.target.value = v;
+};
+
+document.getElementById("confirmBillPay").onclick = async ()=>{
+  const name = document.getElementById("billCardName").value.trim();
+  const num = document.getElementById("billCardNumber").value.replace(/\s/g,"");
+  const exp = document.getElementById("billExpiry").value.trim();
+  const cvv = document.getElementById("billCvv").value.trim();
+  if(!name || num.length < 16 || exp.length < 4 || cvv.length < 3){
+    alert("Enter complete card details to proceed.");
+    return;
+  }
+  const proceed = document.getElementById("confirmBillPay");
+  proceed.disabled = true;
+  billPayForm.style.display = "none";
+  billPayProcessing.classList.add("show");
+  await new Promise(r=>setTimeout(r, 5000));
+  DA_WALLET.completeDepositPayment();
+  const monthLabel = new Date().toLocaleString("en-GB",{ month:"long", year:"numeric" });
+  if(typeof DA_ACCOUNT !== "undefined") DA_ACCOUNT.addSubscription(monthLabel);
+  if(typeof DA_PLATFORM !== "undefined"){
+    DA_PLATFORM.pushActivity({ type:"billing", title:"Bill paid on Payouts · £200", detail: monthLabel + " · payout unlocked" });
+  }
+  proceed.disabled = false;
+  closeBillPayModal();
+  applyLockUI();
+  renderTable();
+  if(DA_WALLET.getWithdrawBlockReason() === null){
+    formWrap.style.display = "block";
+    processingView.classList.remove("show");
+    updateSubmitLabel();
+  }
+};
+
+withdrawForm.onsubmit = async e=>{
+  e.preventDefault();
+  if(DA_WALLET.isWithdrawLocked()){
+    applyLockUI();
+    alert(DA_WALLET.getWithdrawLockMessage());
+    return;
+  }
+  const available = DA_WALLET.getAvailable();
+  const fee = DA_WALLET.getWithdrawFee();
+  const amt = parseFloat(amount.value);
+  if(!amt || amt < 10 || amt + fee > available){
+    return alert("Enter a valid payout amount. Total (payout + " + DA_WALLET.money(fee) + " fee) must not exceed available balance.");
+  }
+
+  if(activeRail === "card"){
+    if(!cardName.value.trim() || cardNumber.value.replace(/\s/g,"").length < 16) return alert("Enter valid card details.");
+  } else {
+    if(!holderName.value.trim() || !bankName.value.trim() || !iban.value.trim()) return alert("Enter beneficiary bank details.");
+  }
+
+  submitBtn.disabled = true;
+  formWrap.style.display = "none";
+  processingView.classList.add("show");
+  await new Promise(r=>setTimeout(r, 2200));
+
+  let destination;
+  if(activeRail === "card"){
+    destination = "Visa ·••• " + cardNumber.value.replace(/\s/g,"").slice(-4) + " · " + REGION_PRESETS[region.value].country;
+  } else {
+    destination = bankName.value.trim() + " ·••• " + iban.value.replace(/\s/g,"").slice(-4) + " · " + REGION_PRESETS[region.value].country;
+  }
+
+  const result = DA_WALLET.createWithdrawal({
+    amount: amt,
+    method: activeRail === "card" ? "card" : "bank",
+    destination,
+    region: region.value,
+    currency: settleCurrency.value
+  });
+
+  processingView.classList.remove("show");
+
+  if(result.ok){
+    const reserved = amt + fee;
+    amount.value = available - reserved > 0 ? (available - reserved).toFixed(2) : "0";
+    applyRegion();
+    renderTable(result.item.id);
+    applyLockUI();
+  } else if(result.error === "locked" || result.error === "pending"){
+    applyLockUI();
+    if(result.error === "pending") formWrap.style.display = "block";
+    alert(result.message || DA_WALLET.getWithdrawLockMessage());
+    submitBtn.disabled = DA_WALLET.isWithdrawLocked();
+  } else {
+    formWrap.style.display = "block";
+    submitBtn.disabled = false;
+    alert("Insufficient balance.");
+  }
+  updateSubmitLabel();
+};
+
+const openBillStatic = document.getElementById("openBillPayStatic");
+if(openBillStatic) openBillStatic.onclick = openBillPayModal;
+
+applyLockUI();
+renderTable();
+if(location.hash.startsWith("#wd=")) openDetail(location.hash.slice(4));
+setInterval(()=>{ DA_WALLET.processExpired(); renderTable(); applyLockUI(); }, 5000);
+</script>
+</body>
+</html>

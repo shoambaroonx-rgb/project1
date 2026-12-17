@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activity & notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:20px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.shell{max-width:1000px;margin:0 auto;padding:28px 20px 64px;display:grid;grid-template-columns:1.2fr .9fr;gap:16px}
+h1{margin:0 0 6px;font-size:26px;grid-column:1/-1}
+.lead{margin:0 0 8px;color:var(--muted);font-size:14px;grid-column:1/-1}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panel-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.panel-h h2{margin:0;font-size:15px}
+.btn{height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:650;cursor:pointer}
+.item{padding:14px 16px;border-bottom:1px solid #f3f4f6}
+.item:last-child{border-bottom:none}
+.item strong{display:block;font-size:14px}
+.item p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
+.item .when{font-size:11px;color:#9ca3af;margin-top:6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:6px}
+.dot.off{background:#d1d5db}
+@media(max-width:900px){.shell{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="projects.html">Projects</a>
+    <a href="earnings.html">Earnings</a>
+    <a href="team.html">Team</a>
+    <a href="withdraw.html">Payouts</a>
+  </nav>
+  <div class="spacer"></div>
+</header>
+
+<div class="shell">
+  <h1>Activity</h1>
+  <p class="lead">Your actions and payouts are saved on this device — they stay after refresh or reopening the app.</p>
+
+  <section class="panel">
+    <div class="panel-h"><h2>Your action history</h2></div>
+    <div id="timeline"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h">
+      <h2>Notifications</h2>
+      <button class="btn" type="button" id="markRead">Mark all read</button>
+    </div>
+    <div id="notifs"></div>
+  </section>
+</div>
+
+<script src="wallet.js"></script>
+<script src="platform.js"></script>
+<script>
+function fmt(iso){
+  return new Date(iso).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function render(){
+  const rows = DA_PLATFORM.getActivityTimeline();
+  timeline.innerHTML = rows.length ? rows.map(a=>`
+    <div class="item">
+      <strong>${a.title}</strong>
+      <p>${a.detail||""}</p>
+      <div class="when">${fmt(a.at)} · ${a.type||"action"}</div>
+    </div>
+  `).join("") : `<div class="item"><p>No actions yet. Bids, payouts, billing, and profile saves appear here.</p></div>`;
+  notifs.innerHTML = DA_PLATFORM.getNotifs().map(n=>`
+    <div class="item">
+      <strong><span class="dot ${n.unread?"":"off"}"></span>${n.title}</strong>
+      <p>${n.body}</p>
+      <div class="when">${fmt(n.at)}</div>
+    </div>
+  `).join("");
+}
+markRead.onclick = ()=>{ DA_PLATFORM.markNotifsRead(); render(); };
+render();
+</script>
+</body>
+</html>

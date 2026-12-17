@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevArion Solution — Partner Performance</title>
+<style>
+:root{
+  --bg:#f7f8fb; --card:#fff; --text:#172033; --muted:#667085;
+  --border:#e4e7ec; --purple:#4f46e5; --soft:#eef0ff;
+  --green:#12b76a; --shadow:0 2px 8px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+.topbar{
+  height:73px;background:#fff;border-bottom:1px solid #dddfe5;display:flex;align-items:center;
+  padding:0 34px;gap:34px;position:sticky;top:0;z-index:10
+}
+.brandmark{width:38px;height:38px;border-radius:50%;background:#4d55df;position:relative}
+.brandmark:after{content:"";position:absolute;width:19px;height:19px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;height:100%;gap:38px;align-items:center}
+.nav a{height:100%;display:flex;align-items:center;text-decoration:none;color:#1f2937;font-size:16px}
+.nav a.active{color:#111827;border-bottom:3px solid #4f46e5;font-weight:600}
+.spacer{flex:1}
+.top-actions{display:flex;align-items:center;gap:24px;color:#4f46e5;font-weight:600}
+.grid-icon{font-size:22px}
+.avatar{
+  width:38px;height:38px;border:1px solid #cbd5e1;border-radius:6px;display:grid;place-items:center;
+  font-weight:800;color:#116b78;background:#f6ffff;cursor:pointer;position:relative
+}
+.avatar:hover{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.account-wrap{position:relative}
+.account-menu{
+  position:absolute;top:48px;right:0;width:280px;background:#fff;border:1px solid #e4e7ec;
+  border-radius:12px;box-shadow:0 12px 40px rgba(16,24,40,.16);display:none;z-index:50;overflow:hidden
+}
+.account-menu.show{display:block}
+.account-menu-head{padding:14px 16px;border-bottom:1px solid #e4e7ec;display:flex;gap:12px;align-items:center}
+.account-menu-head .big{width:42px;height:42px;border-radius:8px;background:#eef0ff;color:#4f46e5;display:grid;place-items:center;font-weight:800}
+.account-menu-head strong{display:block;font-size:14px;color:#101828}
+.account-menu-head span{font-size:12px;color:#667085}
+.account-menu a,.account-menu button.menu-item{
+  display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;border:none;background:#fff;
+  text-align:left;font-size:14px;color:#344054;cursor:pointer;text-decoration:none;font-weight:600
+}
+.account-menu a:hover,.account-menu button.menu-item:hover{background:#f9fafb;color:#4f46e5}
+.account-menu .sep{height:1px;background:#e4e7ec;margin:4px 0}
+
+.account-drawer-backdrop{
+  position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;z-index:300;align-items:stretch;justify-content:flex-end
+}
+.account-drawer-backdrop.show{display:flex}
+.account-drawer{
+  width:min(440px,100%);background:#fff;height:100%;box-shadow:-8px 0 40px rgba(16,24,40,.18);
+  display:flex;flex-direction:column;animation:slideIn .2s ease
+}
+@keyframes slideIn{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.account-drawer-head{
+  padding:18px 20px;border-bottom:1px solid #e4e7ec;display:flex;justify-content:space-between;align-items:center
+}
+.account-drawer-head h2{margin:0;font-size:18px}
+.account-tabs{display:flex;gap:4px;padding:12px 12px 0;border-bottom:1px solid #e4e7ec;flex-wrap:wrap}
+.account-tab{
+  border:none;background:transparent;padding:10px 12px;font-size:13px;font-weight:700;color:#667085;
+  cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px
+}
+.account-tab.active{color:#4f46e5;border-bottom-color:#4f46e5}
+.account-drawer-body{padding:20px;overflow:auto;flex:1}
+.account-panel{display:none}
+.account-panel.active{display:block}
+.field-block{margin-bottom:14px}
+.field-block label{display:block;font-size:12px;font-weight:700;color:#344054;margin-bottom:6px}
+.field-block input,.field-block select{
+  width:100%;height:42px;border:1px solid #98a2b3;border-radius:8px;padding:0 12px;font-size:14px;box-sizing:border-box
+}
+.sub-summary{
+  display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:10px;
+  background:#f8f9ff;border:1px solid #d9ddff;margin-bottom:16px;flex-wrap:wrap
+}
+.sub-summary .amt{font-size:22px;font-weight:800}
+.sub-summary .lbl{font-size:12px;color:#667085}
+.txn{
+  border:1px solid #e4e7ec;border-radius:10px;padding:14px 16px;margin-bottom:10px;background:#fff
+}
+.txn-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.txn-month{font-weight:700;font-size:15px;color:#101828}
+.txn-meta{font-size:12px;color:#667085;margin-top:4px}
+.txn-amt{font-weight:800;font-size:16px;color:#101828;text-align:right}
+.txn-status{
+  display:inline-flex;margin-top:6px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;
+  background:#ecfdf3;color:#027a48;border:1px solid #abefc6
+}
+.settings-row{
+  display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f2f4f7;font-size:14px
+}
+.settings-row:last-child{border-bottom:none}
+.toggle{
+  width:42px;height:24px;border-radius:999px;background:#d0d5dd;position:relative;cursor:pointer;border:none
+}
+.toggle.on{background:#4f46e5}
+.toggle:after{
+  content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s
+}
+.toggle.on:after{left:21px}
+.drawer-btn{
+  height:42px;padding:0 16px;border-radius:8px;border:none;background:#4f46e5;color:#fff;font-weight:650;cursor:pointer;font-size:14px
+}
+.drawer-btn.secondary{background:#fff;border:1px solid #d0d5dd;color:#344054}
+.drawer-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+.page{padding:54px 14px 40px}
+.container{max-width:1590px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow)}
+.performance{overflow:hidden}
+.controls{
+  min-height:84px;border-bottom:1px solid var(--border);display:flex;align-items:center;
+  padding:16px 27px;gap:18px;flex-wrap:wrap
+}
+.controls h2{font-size:19px;margin:0 16px 0 0}
+.select{
+  min-width:200px;height:38px;border:1px solid #98a2b3;border-radius:5px;background:#fff;
+  padding:0 38px 0 14px;font-size:15px;color:#101828;cursor:pointer
+}
+.chart-area{padding:28px 27px 10px}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.chart-title{font-size:20px;font-weight:650;margin:0}
+.chart-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.chart-total{text-align:right}
+.chart-total .label{font-size:12px;color:var(--muted)}
+.chart-total .value{font-size:26px;font-weight:700;color:#101828}
+.chart-wrap{
+  height:320px;position:relative;border:1px solid #e8ebf0;border-radius:10px;
+  background:linear-gradient(180deg,#fcfcff 0%,#fff 100%);padding:12px 8px 8px
+}
+#chart{width:100%;height:100%;display:block}
+.gridline{stroke:#e4e7ec;stroke-width:1}
+.axis{stroke:#d0d5dd;stroke-width:1}
+.chart-label{fill:#667085;font-size:11px;font-family:Inter,Segoe UI,Arial,sans-serif}
+.point{fill:#4f46e5;stroke:#fff;stroke-width:3;cursor:pointer}
+.tooltip{
+  position:absolute;background:#172033;color:white;padding:8px 10px;border-radius:6px;
+  font-size:12px;pointer-events:none;display:none;transform:translate(-50%,-120%);white-space:nowrap;z-index:2
+}
+.empty-chart-note{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;color:#98a2b3;font-size:14px;font-weight:600
+}
+
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;padding:18px 27px 24px}
+.stat{border:1px solid #dfe3ea;border-radius:9px;min-height:128px;padding:16px 18px;background:#fff}
+.stat.active{border:1.5px solid #4f46e5;box-shadow:0 0 0 1px #eef0ff}
+.stat-head{display:flex;justify-content:space-between;align-items:center;color:#667085;font-size:15px}
+.stat-icon{width:47px;height:47px;border-radius:9px;background:#eef1ff;display:grid;place-items:center;color:#4f46e5;font-size:22px}
+.stat-value{font-size:27px;font-weight:650;margin-top:4px;color:#101828}
+.stat-foot{margin:20px -18px -16px;padding:11px 18px;background:#f7f7f9;color:#667085;font-size:14px}
+.green{color:var(--green)}
+.muted{color:var(--muted)}
+.note{padding:0 30px 28px;color:#667085;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.withdraw-btn{
+  display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:8px;
+  background:#4f46e5;color:#fff;text-decoration:none;font-weight:650;font-size:14px;
+  border:none;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)
+}
+.withdraw-btn:hover{background:#4338ca}
+.withdraw-status{
+  display:none;margin:0 27px 24px;padding:14px 18px;border:1px solid #abefc6;background:#f6fef9;
+  border-radius:8px;color:#027a48;font-size:14px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap
+}
+.withdraw-status.show{display:flex}
+.withdraw-status strong{color:#101828}
+
+.section{margin-top:20px;padding:26px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.section h2{margin:0;font-size:20px}
+.section .desc{margin:6px 0 0;font-size:13px;color:var(--muted);max-width:640px;line-height:1.45}
+.pill{
+  display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;
+  background:#f2f4f7;color:#475467;font-size:12px;font-weight:700
+}
+.pill.warn{background:#fffaeb;color:#b54708;border:1px solid #fec84b}
+.pill.ok{background:#ecfdf3;color:#027a48;border:1px solid #abefc6}
+
+.company-table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.company-table th{
+  text-align:left;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:#667085;
+  background:#f9fafb;padding:12px 16px;border-bottom:1px solid var(--border);font-weight:700
+}
+.company-table td{padding:16px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:14px}
+.company-table tr:last-child td{border-bottom:none}
+.company-table tbody tr:hover{background:#fafbff}
+.company-cell{display:flex;align-items:center;gap:12px}
+.logo{
+  width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0
+}
+.company-name{font-weight:700;color:#101828}
+.company-info{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4;max-width:420px}
+.zero{font-weight:700;color:#98a2b3}
+.status-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:#f2f4f7;color:#475467;font-size:12px;font-weight:700
+}
+.status-chip.none{background:#fef3f2;color:#b42318}
+
+.projects{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.project{
+  border:1px solid var(--border);border-radius:10px;padding:18px;background:#fff;
+  display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s,border-color .15s
+}
+.project:hover{border-color:#c7c9fe;box-shadow:0 4px 14px rgba(79,70,229,.08)}
+.project-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.project h3{margin:0;font-size:16px;font-weight:700;color:#101828}
+.project p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.project-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.tag{
+  font-size:11px;font-weight:700;color:#4338ca;background:var(--soft);border:1px solid #c7c9fe;
+  padding:4px 8px;border-radius:6px
+}
+.tag.gray{color:#475467;background:#f2f4f7;border-color:#e4e7ec}
+.tag.green{color:#027a48;background:#ecfdf3;border-color:#abefc6}
+.tag.orange{color:#b54708;background:#fffaeb;border-color:#fec84b}
+.tag.blue{color:#175cd3;background:#eff8ff;border-color:#b2ddff}
+.tag.red{color:#b42318;background:#fef3f2;border-color:#fecdca}
+.subsection-title{margin:28px 0 14px;font-size:16px;font-weight:700;color:#101828}
+.credits-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 18px;border:1px solid #fec84b;background:#fffaeb;border-radius:10px;margin-bottom:18px
+}
+.credits-bar.unlocked{border-color:#abefc6;background:#f6fef9}
+.credits-bar .title{font-weight:700;font-size:15px;color:#101828}
+.credits-bar .sub{font-size:13px;color:#667085;margin-top:4px;line-height:1.4}
+.credits-bar .price{font-size:20px;font-weight:800;color:#101828}
+.btn-credits{
+  height:40px;padding:0 16px;border-radius:8px;border:none;background:#4f46e5;color:#fff;
+  font-weight:650;font-size:14px;cursor:pointer
+}
+.btn-credits:hover{background:#4338ca}
+.btn-credits:disabled{opacity:.6;cursor:not-allowed;background:#98a2b3}
+.pay-modal-backdrop{
+  position:fixed;inset:0;background:rgba(16,24,40,.5);display:none;align-items:center;justify-content:center;
+  z-index:200;padding:16px
+}
+.pay-modal-backdrop.show{display:flex}
+.pay-modal{
+  width:min(420px,100%);background:#fff;border-radius:12px;box-shadow:0 20px 50px rgba(16,24,40,.25);overflow:hidden
+}
+.pay-modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.pay-modal-head h3{margin:0;font-size:18px}
+.pay-modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:#667085}
+.pay-modal-body{padding:20px}
+.pay-amount{font-size:32px;font-weight:800;margin:8px 0 4px}
+.pay-note{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.45}
+.pay-field{margin-bottom:12px}
+.pay-field label{display:block;font-size:12px;font-weight:700;color:#344054;margin-bottom:6px}
+.pay-field input{
+  width:100%;height:42px;border:1px solid #98a2b3;border-radius:8px;padding:0 12px;font-size:14px;box-sizing:border-box
+}
+.pay-actions{display:flex;gap:10px;margin-top:18px}
+.pay-actions button{flex:1;height:44px;border-radius:8px;font-weight:650;font-size:14px;cursor:pointer;border:1px solid transparent}
+.pay-cancel{background:#fff;border-color:#d0d5dd!important;color:#344054}
+.pay-confirm{background:#4f46e5;color:#fff}
+.pay-confirm:disabled{opacity:.7;cursor:wait}
+.pay-processing{display:none;text-align:center;padding:12px 0 4px}
+.pay-processing.show{display:block}
+.pay-spin{
+  width:40px;height:40px;border:3px solid #e4e7ec;border-top-color:#4f46e5;border-radius:50%;
+  margin:0 auto 12px;animation:spin .8s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.project.locked{position:relative;overflow:hidden}
+.project.locked .lock-overlay{
+  position:absolute;inset:0;background:rgba(255,255,255,.72);backdrop-filter:blur(2px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  z-index:2;text-align:center;padding:16px
+}
+.lock-overlay .lock-icon{font-size:28px}
+.lock-overlay strong{font-size:14px;color:#101828}
+.lock-overlay span{font-size:12px;color:#667085;max-width:220px;line-height:1.4}
+.project-price{font-size:18px;font-weight:800;color:#101828;margin-top:2px}
+.project-price small{font-size:12px;font-weight:600;color:#667085;margin-left:4px}
+.project-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.offer-spotlight{
+  display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin:0 0 18px
+}
+.offer-hero{
+  border:1px solid #c7c9fe;border-radius:12px;padding:18px;background:linear-gradient(145deg,#111827,#312e81);
+  color:#fff;min-height:170px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden
+}
+.offer-hero:before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06);right:-40px;top:-50px}
+.offer-hero .badge-row{display:flex;gap:6px;flex-wrap:wrap;position:relative;z-index:1}
+.offer-hero h4{margin:0;font-size:18px;position:relative;z-index:1}
+.offer-hero p{margin:0;font-size:13px;opacity:.85;line-height:1.45;position:relative;z-index:1}
+.offer-hero .big{font-size:28px;font-weight:800;position:relative;z-index:1}
+.offer-mini{
+  border:1px solid var(--border);border-radius:12px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px
+}
+.offer-mini h4{margin:0;font-size:15px}
+.offer-mini .client{font-size:12px;color:var(--muted)}
+.offer-chip{
+  display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700
+}
+.offer-chip.Featured{background:#fef3c7;color:#92400e}
+.offer-chip.Exclusive{background:#ede9fe;color:#5b21b6}
+.offer-chip.Hot{background:#fee2e2;color:#b91c1c}
+.offer-chip.New{background:#dbeafe;color:#1d4ed8}
+.offer-chip.Limited,.offer-chip.Match,.offer-chip.Open{background:#ecfdf5;color:#047857}
+.offer-meta-row{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#475467}
+.offer-meta-row span{background:#f8fafc;border:1px solid #e2e8f0;padding:3px 8px;border-radius:6px}
+@media(max-width:1100px){.offer-spotlight{grid-template-columns:1fr}}
+.btn-sm{
+  height:36px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:650;cursor:pointer;border:1px solid transparent
+}
+.btn-sm.take{background:#4f46e5;color:#fff}
+.btn-sm.take:hover{background:#4338ca}
+.btn-sm.skip{background:#fff;border-color:#d0d5dd;color:#344054}
+.btn-sm:disabled{opacity:.55;cursor:not-allowed}
+.see-more-wrap{display:flex;justify-content:center;margin-top:18px}
+.see-more-wrap[hidden]{display:none!important}
+.btn-see-more{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:200px;padding:12px 22px;border-radius:10px;border:1px solid #d0d5dd;
+  background:#fff;color:#101828;font:650 14px/1 Inter,Segoe UI,Arial,sans-serif;cursor:pointer;text-decoration:none
+}
+.btn-see-more:hover{background:#f9fafb;border-color:#98a2b3}
+.decision-note{font-size:12px;font-weight:700;margin-top:6px}
+.decision-note.taken{color:#027a48}
+.decision-note.skipped{color:#b54708}
+.history-mini{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.history-row{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;
+  border:1px solid var(--border);border-radius:8px;background:#fff;text-decoration:none;color:inherit;
+  transition:border-color .15s,box-shadow .15s
+}
+.history-row:hover{border-color:#c7c9fe;box-shadow:0 2px 8px rgba(79,70,229,.08)}
+.history-row .info{font-size:13px;color:var(--muted)}
+.history-row .amt{font-weight:700;font-size:15px}
+.pill.withdrawing{background:#fffaeb;color:#b54708;border:1px solid #fec84b}
+.pill.rejected{background:#fef3f2;color:#b42318;border:1px solid #fecdca}
+
+@media(max-width:1100px){
+ .stats{grid-template-columns:repeat(3,1fr)}
+ .projects{grid-template-columns:1fr}
+ .company-table th:nth-child(3),.company-table td:nth-child(3){display:none}
+ #quickLinks{grid-template-columns:repeat(2,1fr)!important}
+ .nav a:nth-child(n+5){display:none}
+}
+@media(max-width:650px){
+ .topbar{padding:0 16px;gap:15px}.nav{gap:15px}
+ .page{padding:20px 8px}.controls{padding:15px}.select{min-width:100%;width:100%}
+ .stats{grid-template-columns:1fr;padding:0 15px 20px}.chart-area{padding:20px 15px 8px}
+ .section{padding:18px 15px}
+ .company-table th:nth-child(4),.company-table td:nth-child(4){display:none}
+ #quickLinks{grid-template-columns:1fr!important;padding:0 15px 16px!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brandmark"></div>
+  <nav class="nav">
+    <a class="active" href="#">Home</a>
+    <a href="#commissions">Commissions</a>
+    <a href="projects.html">Projects</a>
+    <a href="earnings.html">Earnings</a>
+    <a href="team.html">Team</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="top-actions">
+    <span class="grid-icon">▦</span>
+    <span>Your programs</span>
+    <div class="account-wrap">
+      <button type="button" class="avatar" id="avatarBtn" aria-label="Open account">DA</button>
+      <div class="account-menu" id="accountMenu">
+        <div class="account-menu-head">
+          <div class="big">DA</div>
+          <div>
+            <strong>DevArion Partner</strong>
+            <span>partner@devarion.solution</span>
+          </div>
+        </div>
+        <a href="profile.html">Profile</a>
+        <a href="subscription.html">Billing · £200/mo</a>
+        <a href="withdraw.html">Payouts</a>
+        <a href="support.html">Support</a>
+        <a href="earnings.html">Earnings</a>
+        <a href="projects.html">Marketplace</a>
+        <a href="activity.html">Activity history</a>
+        <a href="team.html">Team</a>
+        <a href="settings.html">Settings</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+<div class="container">
+
+<section class="card performance" id="commissions">
+  <div class="controls">
+    <h2>Performance overview</h2>
+    <select class="select" id="currency">
+      <option>Display in USD</option>
+      <option>Display in PKR</option>
+    </select>
+    <select class="select" id="program">
+      <option>All programs</option>
+      <option>DevArion Partner Program</option>
+    </select>
+    <select class="select" id="range">
+      <option>Last 90 days</option>
+      <option>Last 30 days</option>
+      <option>Year to date</option>
+    </select>
+  </div>
+
+  <div class="chart-area">
+    <div class="chart-head">
+      <div>
+        <h3 class="chart-title">Paid commissions</h3>
+        <p class="chart-sub">No partner company has paid any commission yet — chart stays at zero.</p>
+      </div>
+      <div class="chart-total">
+        <div class="label">Total paid</div>
+        <div class="value" id="chartTotal">$0.00</div>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" viewBox="0 0 1000 280" preserveAspectRatio="none"></svg>
+      <div class="tooltip" id="tooltip"></div>
+      <div class="empty-chart-note">$0.00 paid · awaiting first commission</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-head"><span>Clicks</span><span class="stat-icon">☝</span></div>
+      <div class="stat-value" id="clicks">184</div>
+      <div class="stat-foot"><span class="green">+24%</span> &nbsp;Previous 90 days</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span>Signups</span><span class="stat-icon">♙+</span></div>
+      <div class="stat-value" id="signups">23</div>
+      <div class="stat-foot"><span class="green">+15%</span> &nbsp;Previous 90 days</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span>Tracked revenue</span><span class="stat-icon">▣</span></div>
+      <div class="stat-value" id="revenue">$0.00</div>
+      <div class="stat-foot"><span class="muted">No commissions credited</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span>Pending commissions</span><span class="stat-icon">♧</span></div>
+      <div class="stat-value" id="pending">$0.00</div>
+      <div class="stat-foot">Nothing pending</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span>Paid commissions</span><span class="stat-icon">▱</span></div>
+      <div class="stat-value" id="paid">$0.00</div>
+      <div class="stat-foot"><span class="muted">0%</span> &nbsp;paid by partners</div>
+    </div>
+    <div class="stat active">
+      <div class="stat-head"><span>Available to withdraw</span><span class="stat-icon">⇄</span></div>
+      <div class="stat-value" id="availableWithdraw">$0.00</div>
+      <div class="stat-foot" id="availableWithdrawFoot">Ready to withdraw</div>
+    </div>
+  </div>
+  <div class="note">
+    <span>Stats update hourly · Partner payouts not received</span>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <a href="withdraw.html" class="withdraw-btn" id="withdrawLink">Withdraw funds →</a>
+    </div>
+  </div>
+  <div class="withdraw-status" id="withdrawStatus"></div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 27px 22px" id="quickLinks">
+    <a href="projects.html" style="text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;color:inherit">
+      <strong style="display:block;font-size:14px">Marketplace</strong>
+      <span style="font-size:12px;color:#667085">Enterprise + growth projects</span>
+    </a>
+    <a href="earnings.html" style="text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;color:inherit">
+      <strong style="display:block;font-size:14px">Earnings</strong>
+      <span style="font-size:12px;color:#667085">TireFaster · ledger</span>
+    </a>
+    <a href="team.html" style="text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;color:inherit">
+      <strong style="display:block;font-size:14px">Team</strong>
+      <span style="font-size:12px;color:#667085">Users & access</span>
+    </a>
+    <a href="subscription.html" style="text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;color:inherit">
+      <strong style="display:block;font-size:14px">£200 / month</strong>
+      <span style="font-size:12px;color:#667085">Required every month</span>
+    </a>
+  </div>
+
+  <div class="section" style="margin-top:0;padding-top:0;border-top:1px solid var(--border);padding:22px 27px 26px" id="withdrawHistoryBlock">
+    <div class="section-head" style="margin-bottom:12px">
+      <div>
+        <h2 style="font-size:17px">Withdrawal history</h2>
+        <p class="desc" style="margin-top:4px">Saved on this device — withdrawals, bids, billing, and profile changes stay in <a href="activity.html" style="color:#4f46e5;font-weight:650;text-decoration:none">Activity history</a>. Payouts usually settle in <strong>1–3 business days</strong>.</p>
+      </div>
+      <a href="withdraw.html" style="color:#4f46e5;font-weight:650;font-size:13px;text-decoration:none">Open withdraw →</a>
+    </div>
+    <div class="history-mini" id="dashHistory"></div>
+  </div>
+</section>
+
+<!-- Companies that offer commissions (none paid to us) -->
+<section class="card section" id="companies">
+  <div class="section-head">
+    <div>
+      <h2>Commission partners</h2>
+      <p class="desc">Companies / programs that pay referral commissions. Names and program info only — DevArion has not received commission from any of them yet.</p>
+    </div>
+    <span class="pill warn">$0 received from all partners</span>
+  </div>
+
+  <table class="company-table">
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Program info</th>
+        <th>Typical rate</th>
+        <th>Paid to us</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="company-cell">
+            <div class="logo" style="background:#232f3e">AZ</div>
+            <div>
+              <div class="company-name">Amazon Associates</div>
+              <div class="company-info">E‑commerce affiliate program for product referrals</div>
+            </div>
+          </div>
+        </td>
+        <td class="muted">Pays on qualified product purchases via tracked links</td>
+        <td>1% – 10%</td>
+        <td class="zero" data-zero>$0.00</td>
+        <td><span class="status-chip none">Not paid</span></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="company-cell">
+            <div class="logo" style="background:#96bf48">SH</div>
+            <div>
+              <div class="company-name">Shopify Affiliate</div>
+              <div class="company-info">Partner program for referring new Shopify merchants</div>
+            </div>
+          </div>
+        </td>
+        <td class="muted">Recurring commission on merchant subscriptions</td>
+        <td>Up to $150 / signup</td>
+        <td class="zero" data-zero>$0.00</td>
+        <td><span class="status-chip none">Not paid</span></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="company-cell">
+            <div class="logo" style="background:#673de6">HS</div>
+            <div>
+              <div class="company-name">Hostinger Affiliates</div>
+              <div class="company-info">Web hosting & VPS referral commissions</div>
+            </div>
+          </div>
+        </td>
+        <td class="muted">One-time payout when referred customers buy hosting</td>
+        <td>Up to 60%</td>
+        <td class="zero" data-zero>$0.00</td>
+        <td><span class="status-chip none">Not paid</span></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="company-cell">
+            <div class="logo" style="background:#ff7900">NC</div>
+            <div>
+              <div class="company-name">Namecheap Affiliate</div>
+              <div class="company-info">Domain registration & hosting partner program</div>
+            </div>
+          </div>
+        </td>
+        <td class="muted">Commission on domains, SSL, and hosting plans</td>
+        <td>Up to 50%</td>
+        <td class="zero" data-zero>$0.00</td>
+        <td><span class="status-chip none">Not paid</span></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="company-cell">
+            <div class="logo" style="background:#635bff">ST</div>
+            <div>
+              <div class="company-name">Stripe Partner Ecosystem</div>
+              <div class="company-info">Payments platform partner / referral track</div>
+            </div>
+          </div>
+        </td>
+        <td class="muted">Rewards for referring businesses that process payments</td>
+        <td>Revenue share</td>
+        <td class="zero" data-zero>$0.00</td>
+        <td><span class="status-chip none">Not paid</span></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="company-cell">
+            <div class="logo" style="background:#0a66c2">LI</div>
+            <div>
+              <div class="company-name">LinkedIn Marketing Partners</div>
+              <div class="company-info">B2B ads & sales solutions partner network</div>
+            </div>
+          </div>
+        </td>
+        <td class="muted">Partner incentives for qualified ad / Sales Nav referrals</td>
+        <td>Partner rates</td>
+        <td class="zero" data-zero>$0.00</td>
+        <td><span class="status-chip none">Not paid</span></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="company-cell">
+            <div class="logo" style="background:#ea4335">GE</div>
+            <div>
+              <div class="company-name">Google Ads Partner</div>
+              <div class="company-info">Certified partner track for ads account growth</div>
+            </div>
+          </div>
+        </td>
+        <td class="muted">Incentives tied to managed / referred ad spend</td>
+        <td>Partner incentives</td>
+        <td class="zero" data-zero>$0.00</td>
+        <td><span class="status-chip none">Not paid</span></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="company-cell">
+            <div class="logo" style="background:#111827">GH</div>
+            <div>
+              <div class="company-name">GitHub Sponsors / Marketplace</div>
+              <div class="company-info">Developer tools & marketplace partner listings</div>
+            </div>
+          </div>
+        </td>
+        <td class="muted">Marketplace / referral style earnings for listed tools</td>
+        <td>Varies</td>
+        <td class="zero" data-zero>$0.00</td>
+        <td><span class="status-chip none">Not paid</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Client projects — completed + upcoming -->
+<section class="card section" id="projects">
+  <div class="section-head">
+    <div>
+      <h2>Projects</h2>
+      <p class="desc">Client delivery work by DevArion Solution — separate from partner commissions. New offers stay locked until you buy this month’s credits.</p>
+    </div>
+    <span class="pill ok" id="projectsPill">6 delivered · 4 offers locked</span>
+  </div>
+
+  <h3 class="subsection-title">Completed projects</h3>
+  <div class="projects">
+    <article class="project">
+      <div class="project-top">
+        <h3>ClinicCare Patient Portal</h3>
+        <span class="tag green">Delivered</span>
+      </div>
+      <p>Web portal for appointment booking, patient records, and doctor schedules for a local healthcare clinic.</p>
+      <div class="project-meta">
+        <span class="tag">React</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">MongoDB</span>
+        <span class="tag gray">Mar 2026</span>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="project-top">
+        <h3>RetailPOS Inventory Suite</h3>
+        <span class="tag green">Delivered</span>
+      </div>
+      <p>Point-of-sale desktop + web sync for a retail chain: stock, invoices, barcode scanning, and daily sales reports.</p>
+      <div class="project-meta">
+        <span class="tag">Flutter</span>
+        <span class="tag">Firebase</span>
+        <span class="tag">POS</span>
+        <span class="tag gray">May 2026</span>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="project-top">
+        <h3>LearnNest LMS</h3>
+        <span class="tag green">Delivered</span>
+      </div>
+      <p>Learning management system with courses, quizzes, certificates, and admin analytics for an education institute.</p>
+      <div class="project-meta">
+        <span class="tag">Next.js</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">Stripe</span>
+        <span class="tag gray">Jun 2026</span>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="project-top">
+        <h3>FleetTrack Logistics App</h3>
+        <span class="tag green">Delivered</span>
+      </div>
+      <p>Mobile app for live vehicle tracking, driver routes, and delivery proof photos for a logistics SME.</p>
+      <div class="project-meta">
+        <span class="tag">React Native</span>
+        <span class="tag">Maps API</span>
+        <span class="tag">Socket.io</span>
+        <span class="tag gray">Jul 2026</span>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="project-top">
+        <h3>HireFlow ATS</h3>
+        <span class="tag green">Delivered</span>
+      </div>
+      <p>Applicant tracking system: job posts, candidate pipeline, interview notes, and HR dashboards for a staffing firm.</p>
+      <div class="project-meta">
+        <span class="tag">Vue</span>
+        <span class="tag">Laravel</span>
+        <span class="tag">MySQL</span>
+        <span class="tag gray">Aug 2026</span>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="project-top">
+        <h3>InsightAI Support Bot</h3>
+        <span class="tag green">Delivered</span>
+      </div>
+      <p>AI chatbot for FAQ deflection and ticket triage, integrated with an existing customer-support helpdesk.</p>
+      <div class="project-meta">
+        <span class="tag">Python</span>
+        <span class="tag">OpenAI API</span>
+        <span class="tag">FastAPI</span>
+        <span class="tag gray">Sep 2026</span>
+      </div>
+    </article>
+  </div>
+
+  <h3 class="subsection-title">Live project offers · clients requesting partners now · <a href="projects.html" style="color:#4f46e5;font-size:14px;font-weight:650;text-decoration:none">Full marketplace →</a></h3>
+  <p class="desc" style="margin:-8px 0 14px">Special featured / exclusive / hot jobs. Pay <strong>£200 this month</strong> to unlock Take / Skip. Without payment offers stay locked.</p>
+
+  <div class="offer-spotlight" id="offerSpotlight"></div>
+
+  <div class="credits-bar" id="creditsBar">
+    <div>
+      <div class="title" id="creditsTitle">Projects locked</div>
+      <div class="sub" id="creditsSub">Pay £200 every month to unlock offers (including enterprise jobs up to $42k). Without payment, offers stay locked.</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="text-align:right">
+        <div class="price">£200<span style="font-size:13px;font-weight:600;color:#667085"> / month</span></div>
+        <div style="font-size:12px;color:#667085">5 unlock credits</div>
+      </div>
+      <button type="button" class="btn-credits" id="buyCreditsBtn">Pay £200 · Unlock</button>
+    </div>
+  </div>
+  <div class="projects" id="offerProjects"></div>
+  <div class="see-more-wrap" id="seeMoreWrap" hidden>
+    <button type="button" class="btn-see-more" id="seeMoreBtn">See more</button>
+  </div>
+</section>
+
+</div>
+</main>
+
+<div class="pay-modal-backdrop" id="payModal">
+  <div class="pay-modal">
+    <div class="pay-modal-head">
+      <h3>Pay month credits</h3>
+      <button type="button" class="pay-modal-close" id="closePayModal" aria-label="Close">×</button>
+    </div>
+    <div class="pay-modal-body" id="payFormView">
+      <div style="font-size:13px;color:#667085">Monthly unlock · GBP</div>
+      <div class="pay-amount">£200</div>
+      <p class="pay-note">Pay £200 to unlock this month’s project offers (5 credits). Projects stay locked until payment is completed.</p>
+      <div class="pay-field">
+        <label for="payCardName">Cardholder name</label>
+        <input id="payCardName" placeholder="Name on card">
+      </div>
+      <div class="pay-field">
+        <label for="payCardNumber">Card number</label>
+        <input id="payCardNumber" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="pay-field">
+          <label for="payExpiry">Expiry</label>
+          <input id="payExpiry" inputmode="numeric" maxlength="5" placeholder="MM/YY">
+        </div>
+        <div class="pay-field">
+          <label for="payCvv">CVV</label>
+          <input id="payCvv" inputmode="numeric" maxlength="4" placeholder="123">
+        </div>
+      </div>
+      <div class="pay-actions">
+        <button type="button" class="pay-cancel" id="cancelPay">Cancel</button>
+        <button type="button" class="pay-confirm" id="confirmPay">Pay £200</button>
+      </div>
+    </div>
+    <div class="pay-modal-body pay-processing" id="payProcessing">
+      <div class="pay-spin"></div>
+      <strong>Processing £200 payment…</strong>
+      <p class="pay-note" style="margin:8px 0 0">Please wait while we confirm your payment.</p>
+    </div>
+  </div>
+</div>
+
+<script src="wallet.js"></script>
+<script src="account.js"></script>
+<script src="platform.js"></script>
+<script>
+/* Flat zero line — no company has paid commissions */
+const data = [
+  {label:"Jun 28", value:0},
+  {label:"Jul 12", value:0},
+  {label:"Jul 26", value:0},
+  {label:"Aug 9", value:0},
+  {label:"Aug 23", value:0},
+  {label:"Sep 6", value:0},
+  {label:"Sep 20", value:0},
+  {label:"Sep 27", value:0}
+];
+
+const svg = document.getElementById("chart");
+const tooltip = document.getElementById("tooltip");
+const W = 1000, H = 280, padL = 56, padR = 18, padT = 24, padB = 36, max = 1000;
+
+function money(n){
+  const cur = document.getElementById("currency").value;
+  if(cur.includes("PKR")) return "PKR " + Math.round(n * 280).toLocaleString();
+  return "$" + n.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function render(){
+  svg.innerHTML = "";
+  const ns = "http://www.w3.org/2000/svg";
+  const plotH = H - padT - padB;
+  const plotW = W - padL - padR;
+
+  // soft vertical bands
+  for(let i = 0; i < data.length; i++){
+    if(i % 2) continue;
+    const x = padL + i * plotW / (data.length - 1);
+    const w = plotW / (data.length - 1);
+    const r = document.createElementNS(ns,"rect");
+    r.setAttribute("x", x);
+    r.setAttribute("y", padT);
+    r.setAttribute("width", w);
+    r.setAttribute("height", plotH);
+    r.setAttribute("fill", "#f8f9fc");
+    svg.appendChild(r);
+  }
+
+  // grid + y labels
+  [1000,750,500,250,0].forEach((v,i)=>{
+    const y = padT + plotH * (i / 4);
+    const l = document.createElementNS(ns,"line");
+    l.setAttribute("x1", padL); l.setAttribute("x2", W - padR);
+    l.setAttribute("y1", y); l.setAttribute("y2", y);
+    l.setAttribute("class", "gridline");
+    svg.appendChild(l);
+    const t = document.createElementNS(ns,"text");
+    t.setAttribute("x", padL - 10); t.setAttribute("y", y + 4);
+    t.setAttribute("text-anchor","end"); t.setAttribute("class","chart-label");
+    t.textContent = money(v);
+    svg.appendChild(t);
+  });
+
+  // baseline axis
+  const axis = document.createElementNS(ns,"line");
+  axis.setAttribute("x1", padL); axis.setAttribute("x2", W - padR);
+  axis.setAttribute("y1", H - padB); axis.setAttribute("y2", H - padB);
+  axis.setAttribute("class","axis");
+  svg.appendChild(axis);
+
+  const pts = data.map((d,i)=>{
+    const x = padL + i * plotW / (data.length - 1);
+    const y = padT + plotH * (1 - d.value / max);
+    return {x, y, ...d};
+  });
+
+  // area fill under line
+  const area = document.createElementNS(ns,"path");
+  let areaD = `M ${pts[0].x} ${H - padB}`;
+  pts.forEach(p => { areaD += ` L ${p.x} ${p.y}`; });
+  areaD += ` L ${pts[pts.length-1].x} ${H - padB} Z`;
+  area.setAttribute("d", areaD);
+  area.setAttribute("fill", "url(#areaGrad)");
+  svg.appendChild(area);
+
+  const defs = document.createElementNS(ns,"defs");
+  const grad = document.createElementNS(ns,"linearGradient");
+  grad.setAttribute("id","areaGrad");
+  grad.setAttribute("x1","0"); grad.setAttribute("y1","0");
+  grad.setAttribute("x2","0"); grad.setAttribute("y2","1");
+  const s1 = document.createElementNS(ns,"stop");
+  s1.setAttribute("offset","0%"); s1.setAttribute("stop-color","#4f46e5"); s1.setAttribute("stop-opacity","0.18");
+  const s2 = document.createElementNS(ns,"stop");
+  s2.setAttribute("offset","100%"); s2.setAttribute("stop-color","#4f46e5"); s2.setAttribute("stop-opacity","0.02");
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.insertBefore(defs, svg.firstChild);
+
+  // zero line
+  let path = "";
+  pts.forEach((p,i)=> path += (i ? " L " : "M ") + p.x + " " + p.y);
+  const line = document.createElementNS(ns,"path");
+  line.setAttribute("d", path);
+  line.setAttribute("fill","none");
+  line.setAttribute("stroke","#4f46e5");
+  line.setAttribute("stroke-width","3");
+  line.setAttribute("stroke-linecap","round");
+  line.setAttribute("stroke-linejoin","round");
+  svg.appendChild(line);
+
+  pts.forEach(p=>{
+    const c = document.createElementNS(ns,"circle");
+    c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r","5");
+    c.setAttribute("class","point");
+    c.addEventListener("mouseenter",()=>{
+      tooltip.style.display = "block";
+      tooltip.textContent = p.label + " — " + money(p.value) + " paid";
+      tooltip.style.left = (p.x / W * 100) + "%";
+      tooltip.style.top = (p.y / H * 100) + "%";
+    });
+    c.addEventListener("mouseleave",()=> tooltip.style.display = "none");
+    svg.appendChild(c);
+
+    const t = document.createElementNS(ns,"text");
+    t.setAttribute("x", p.x); t.setAttribute("y", H - 10);
+    t.setAttribute("text-anchor","middle"); t.setAttribute("class","chart-label");
+    t.textContent = p.label;
+    svg.appendChild(t);
+  });
+
+  document.getElementById("chartTotal").textContent = money(0);
+  document.getElementById("revenue").textContent = money(0);
+  document.getElementById("paid").textContent = money(0);
+  document.getElementById("pending").textContent = money(0);
+  document.querySelectorAll("[data-zero]").forEach(el => el.textContent = money(0));
+}
+
+document.getElementById("currency").addEventListener("change", ()=>{ render(); refreshAvailableWithdraw(); });
+document.getElementById("range").addEventListener("change", render);
+render();
+
+DA_WALLET.ensurePayoutHistory();
+
+function formatWalletMoney(n){
+  const cur = document.getElementById("currency").value;
+  if(cur.includes("PKR")) return "PKR " + Math.round(n * 280).toLocaleString();
+  return DA_WALLET.money(n);
+}
+
+function refreshAvailableWithdraw(){
+  const list = DA_WALLET.processExpired();
+  const available = DA_WALLET.getAvailable();
+  const locked = DA_WALLET.getLockedAmount(list);
+  const el = document.getElementById("availableWithdraw");
+  const foot = document.getElementById("availableWithdrawFoot");
+  if(el) el.textContent = formatWalletMoney(available);
+  if(foot){
+    const earn = DA_WALLET.getLatestEarning();
+    if(!DA_WALLET.hasWithdrawAccess()){
+      foot.innerHTML = `<span class="muted">Pay £200 this month to unlock payouts</span>`;
+    } else if(DA_WALLET.getWithdrawBlockReason() === "policy"){
+      foot.innerHTML = `<span class="muted">Payout used this cycle — pay £200 to unlock again</span>`;
+    } else if(DA_WALLET.getWithdrawBlockReason() === "pending"){
+      foot.innerHTML = `<span class="muted">Payout processing — see history</span>`;
+    } else if(locked > 0){
+      foot.innerHTML = `<span class="muted">${formatWalletMoney(locked)} locked in withdrawing</span>`;
+    } else if(available > 0){
+      foot.innerHTML = `<span class="green">${formatWalletMoney(available)}</span> · ${earn.company} · 29 Sep 2026`;
+    } else {
+      foot.textContent = "Nothing available";
+    }
+  }
+}
+
+function renderDashHistory(){
+  const list = DA_WALLET.processExpired();
+  const dashHistory = document.getElementById("dashHistory");
+  const statusBox = document.getElementById("withdrawStatus");
+  const active = list.filter(w=>w.status === "withdrawing");
+  refreshAvailableWithdraw();
+
+  if(active.length){
+    const w = active[0];
+    statusBox.classList.add("show");
+    statusBox.style.borderColor = "#fec84b";
+    statusBox.style.background = "#fffaeb";
+    statusBox.style.color = "#b54708";
+    statusBox.innerHTML = `<span><strong>Withdrawing:</strong> ${DA_WALLET.money(w.amount)} · Ref ${w.id} · ${DA_WALLET.payoutEtaLabel()}</span><a href="withdraw.html#wd=${w.id}" style="color:#4f46e5;font-weight:650;text-decoration:none">View details →</a>`;
+  } else {
+    statusBox.classList.remove("show");
+  }
+
+  if(!list.length){
+    dashHistory.innerHTML = `<div style="font-size:13px;color:#667085;padding:8px 0">No withdrawal requests yet.</div>`;
+    return;
+  }
+
+  dashHistory.innerHTML = list.slice(0,5).map(w=>{
+    const pill = w.status === "withdrawing"
+      ? `<span class="pill withdrawing">Withdrawing</span>`
+      : `<span class="pill rejected">Rejected</span>`;
+    return `<a class="history-row" href="withdraw.html#wd=${w.id}">
+      <div><strong>${w.id}</strong><div class="info">${DA_WALLET.formatDate(w.createdAt)}</div></div>
+      <div style="text-align:right"><div class="amt">${DA_WALLET.money(w.amount)}</div>${pill}</div>
+    </a>`;
+  }).join("");
+}
+
+/* Special live offers — featured / exclusive / hot + more open jobs */
+const PROJECT_OFFERS = typeof DA_PLATFORM !== "undefined"
+  ? DA_PLATFORM.projects().slice().sort((a,b)=> b.price - a.price)
+  : [];
+const OFFER_PAGE = 6;
+let offerVisible = OFFER_PAGE;
+
+function renderSpotlight(unlocked){
+  const spot = document.getElementById("offerSpotlight");
+  if(!spot || typeof DA_PLATFORM === "undefined") return;
+  const featured = DA_PLATFORM.featuredOffers();
+  if(!featured.length){ spot.innerHTML = ""; return; }
+  const hero = featured[0];
+  const side = featured.slice(1, 3);
+  spot.innerHTML = `
+    <div class="offer-hero">
+      <div class="badge-row">
+        <span class="offer-chip ${hero.badge}">${hero.badge}</span>
+        <span class="offer-chip Open">${hero.tier}</span>
+        <span class="offer-chip Limited">${hero.seats} seat left</span>
+      </div>
+      <h4>${hero.title}</h4>
+      <p>${hero.client} is offering this ${hero.duration} engagement · ends in ${hero.offerEnds}</p>
+      <div class="big">${DA_PLATFORM.money(hero.price, hero.currency)}</div>
+      <div class="offer-meta-row" style="position:relative;z-index:1">
+        <span style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${hero.currency} · Match ${hero.match}%</span>
+        <span style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">Deposit ${DA_PLATFORM.money(hero.deposit, hero.currency)}</span>
+        <span style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${unlocked ? "Ready to bid" : "Pay £200 to bid"}</span>
+      </div>
+    </div>
+    ${side.map(p=>`
+      <div class="offer-mini">
+        <div><span class="offer-chip ${p.badge}">${p.badge}</span></div>
+        <h4>${p.title}</h4>
+        <div class="client">${p.client} · ${p.tier} · ${p.currency}</div>
+        <div class="project-price">${DA_PLATFORM.money(p.price, p.currency)}</div>
+        <div class="offer-meta-row">
+          <span>${p.seats} seat(s)</span>
+          <span>Ends ${p.offerEnds}</span>
+          <span>${p.match}% match</span>
+        </div>
+        <p style="margin:0;font-size:12px;color:#667085;line-height:1.4">${p.desc}</p>
+      </div>
+    `).join("")}
+  `;
+}
+
+function renderProjectOffers(){
+  const unlocked = DA_WALLET.hasActiveCredits();
+  const credits = DA_WALLET.getCreditsState();
+  const decisions = DA_WALLET.getProjectDecisions();
+  const bar = document.getElementById("creditsBar");
+  const title = document.getElementById("creditsTitle");
+  const sub = document.getElementById("creditsSub");
+  const btn = document.getElementById("buyCreditsBtn");
+  const pill = document.getElementById("projectsPill");
+  const wrap = document.getElementById("offerProjects");
+
+  renderSpotlight(unlocked);
+
+  bar.classList.toggle("unlocked", unlocked);
+  if(unlocked){
+    title.textContent = "Bidding unlocked";
+    sub.textContent = `${credits.credits} bid credit(s) left (${credits.month}). Place bid uses 1 credit. GBP & USD B2B deals live.`;
+    btn.textContent = credits.credits > 0 ? "Paid · Bidding active" : "Pay £200 · Renew";
+    btn.disabled = credits.credits > 0;
+  } else {
+    title.textContent = "Bidding locked";
+    sub.textContent = "Live GBP & USD offers from ~£5k to ~£85k. Pay £200 this month — only then can you place a bid.";
+    btn.textContent = "Pay £200 · Unlock bidding";
+    btn.disabled = false;
+  }
+
+  const taken = Object.values(decisions).filter(d=>d.decision === "taken").length;
+  const skipped = Object.values(decisions).filter(d=>d.decision === "skipped").length;
+  pill.textContent = unlocked
+    ? `6 delivered · ${PROJECT_OFFERS.length} live offers · ${taken} taken · ${skipped} skipped`
+    : `6 delivered · ${PROJECT_OFFERS.length} live offers locked`;
+
+  const visible = PROJECT_OFFERS.slice(0, offerVisible);
+  wrap.innerHTML = visible.map(p=>{
+    const d = decisions[p.id];
+    const tags = (p.tags||[]).map(t=>`<span class="tag">${t}</span>`).join("")
+      + `<span class="tag gray">${p.duration||""}</span>`
+      + `<span class="tag gray">${p.currency||"USD"}</span>`;
+    let statusTag = `<span class="offer-chip ${p.badge||"New"}">${p.badge||"Offer"}</span>`;
+    let actions = "";
+    let decisionNote = "";
+
+    const cur = p.currency || "USD";
+    if(d?.decision === "taken"){
+      statusTag = `<span class="tag green">Bid placed</span>`;
+      decisionNote = `<div class="decision-note taken">Bid placed · ${DA_PLATFORM.money(p.price, cur)} · ${p.client||""}</div>`;
+    } else if(d?.decision === "skipped"){
+      statusTag = `<span class="tag red">Passed</span>`;
+      decisionNote = `<div class="decision-note skipped">You passed on this offer</div>`;
+    } else if(unlocked){
+      actions = `<div class="project-actions">
+        <button type="button" class="btn-sm take" data-take="${p.id}">Place bid</button>
+        <button type="button" class="btn-sm skip" data-skip="${p.id}">Pass</button>
+      </div>`;
+    }
+
+    const lock = unlocked ? "" : `
+      <div class="lock-overlay">
+        <div class="lock-icon">🔒</div>
+        <strong>Bid locked</strong>
+        <span>Pay £200 this month to bid on this B2B offer</span>
+      </div>`;
+
+    return `<article class="project ${unlocked ? "" : "locked"}" data-id="${p.id}">
+      ${lock}
+      <div class="project-top">
+        <div>
+          <h3>${p.title}</h3>
+          <div style="font-size:12px;color:#667085;margin-top:4px">${p.client||"Client"} · ${p.tier||"Offer"} · ${p.seats||1} seat(s)</div>
+        </div>
+        ${statusTag}
+      </div>
+      <p>${p.desc}</p>
+      <div class="project-price">${DA_PLATFORM.money(p.price, cur)}<small>${cur} contract value</small></div>
+      <div class="offer-meta-row">
+        <span>Ends in ${p.offerEnds||"—"}</span>
+        <span>${p.match||"—"}% match</span>
+        <span>Deposit ${DA_PLATFORM.money(p.deposit||0, cur)}</span>
+      </div>
+      <div class="project-meta">${tags}</div>
+      ${actions}
+      ${decisionNote}
+    </article>`;
+  }).join("");
+
+  const moreWrap = document.getElementById("seeMoreWrap");
+  const moreBtn = document.getElementById("seeMoreBtn");
+  if(moreWrap && moreBtn){
+    const remaining = PROJECT_OFFERS.length - offerVisible;
+    if(remaining > 0){
+      moreWrap.hidden = false;
+      moreBtn.textContent = `See more (${remaining} left)`;
+      moreBtn.onclick = ()=>{
+        offerVisible = Math.min(PROJECT_OFFERS.length, offerVisible + OFFER_PAGE);
+        renderProjectOffers();
+      };
+    } else if(PROJECT_OFFERS.length > OFFER_PAGE){
+      moreWrap.hidden = false;
+      moreBtn.textContent = "View full marketplace";
+      moreBtn.onclick = ()=>{ location.href = "projects.html"; };
+    } else {
+      moreWrap.hidden = true;
+      moreBtn.onclick = null;
+    }
+  }
+
+  wrap.querySelectorAll("[data-take]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.getAttribute("data-take");
+      if(!DA_WALLET.hasActiveCredits()){
+        alert("Pay £200 this month first — then you can bid.");
+        return;
+      }
+      if(!DA_WALLET.useCredit()){
+        alert("No bid credits left. Pay £200 again this month.");
+        renderProjectOffers();
+        return;
+      }
+      DA_WALLET.setProjectDecision(id, "taken");
+      if(typeof DA_PLATFORM !== "undefined"){
+        const p = PROJECT_OFFERS.find(x=>x.id===id);
+        DA_PLATFORM.pushActivity({ type:"project", title:"Bid placed: "+(p?.title||id), detail:(p?.client||"")+" · "+DA_PLATFORM.money(p?.price||0, p?.currency) });
+      }
+      renderProjectOffers();
+    });
+  });
+  wrap.querySelectorAll("[data-skip]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.getAttribute("data-skip");
+      if(!DA_WALLET.hasActiveCredits()){
+        alert("Pay £200 this month first.");
+        return;
+      }
+      DA_WALLET.setProjectDecision(id, "skipped");
+      renderProjectOffers();
+    });
+  });
+}
+
+document.getElementById("buyCreditsBtn").addEventListener("click", ()=>{
+  if(DA_WALLET.hasActiveCredits()) return;
+  document.getElementById("payFormView").style.display = "block";
+  document.getElementById("payProcessing").classList.remove("show");
+  document.getElementById("confirmPay").disabled = false;
+  document.getElementById("confirmPay").textContent = "Pay £200";
+  document.getElementById("payModal").classList.add("show");
+});
+
+function closePayModal(){
+  document.getElementById("payModal").classList.remove("show");
+}
+document.getElementById("closePayModal").addEventListener("click", closePayModal);
+document.getElementById("cancelPay").addEventListener("click", closePayModal);
+document.getElementById("payModal").addEventListener("click", e=>{
+  if(e.target.id === "payModal") closePayModal();
+});
+
+document.getElementById("payCardNumber").addEventListener("input", e=>{
+  let v = e.target.value.replace(/\D/g,"").slice(0,16);
+  e.target.value = v.replace(/(\d{4})(?=\d)/g,"$1 ").trim();
+});
+document.getElementById("payExpiry").addEventListener("input", e=>{
+  let v = e.target.value.replace(/\D/g,"").slice(0,4);
+  if(v.length > 2) v = v.slice(0,2)+"/"+v.slice(2);
+  e.target.value = v;
+});
+document.getElementById("payCvv").addEventListener("input", e=>{
+  e.target.value = e.target.value.replace(/\D/g,"").slice(0,4);
+});
+
+document.getElementById("confirmPay").addEventListener("click", async ()=>{
+  const name = document.getElementById("payCardName").value.trim();
+  const digits = document.getElementById("payCardNumber").value.replace(/\s/g,"");
+  const expiry = document.getElementById("payExpiry").value;
+  const cvv = document.getElementById("payCvv").value;
+  if(!name || !/^\d{16}$/.test(digits) || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry) || !/^\d{3,4}$/.test(cvv)){
+    alert("Enter valid card details to pay £200.");
+    return;
+  }
+  const btn = document.getElementById("confirmPay");
+  btn.disabled = true;
+  btn.textContent = "Paying…";
+  document.getElementById("payFormView").style.display = "none";
+  document.getElementById("payProcessing").classList.add("show");
+  await new Promise(r=>setTimeout(r, 5000));
+  DA_WALLET.completeDepositPayment();
+  const monthLabel = new Date().toLocaleString("en-GB",{month:"long", year:"numeric"});
+  DA_ACCOUNT.addSubscription(monthLabel);
+  if(typeof DA_PLATFORM !== "undefined"){
+    DA_PLATFORM.pushActivity({ type:"billing", title:"Monthly access paid · £200", detail: monthLabel + " · payout enabled" });
+  }
+  closePayModal();
+  renderProjectOffers();
+  if(typeof refreshAvailableWithdraw === "function") refreshAvailableWithdraw();
+});
+
+/* Account menu — opens separate pages via links */
+const accountMenu = document.getElementById("accountMenu");
+document.getElementById("avatarBtn").addEventListener("click", e=>{
+  e.stopPropagation();
+  accountMenu.classList.toggle("show");
+});
+document.addEventListener("click", ()=> accountMenu.classList.remove("show"));
+accountMenu.addEventListener("click", e=> e.stopPropagation());
+
+/* Ensure billing is cleaned to June joining history */
+DA_ACCOUNT.ensureCleanBilling();
+
+renderDashHistory();
+renderProjectOffers();
+setInterval(renderDashHistory, 5000);
+</script>
+</body>
+</html>
