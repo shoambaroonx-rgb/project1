@@ -77,6 +77,12 @@
     }
     .demo-button:hover:not(:disabled) { background: #4338ca; }
     .demo-button:disabled { cursor: wait; opacity: .65; }
+    .demo-button[aria-busy="true"]::after {
+      content: ""; display: inline-block; width: 13px; height: 13px; margin-left: 10px;
+      border: 2px solid #ffffff70; border-top-color: #fff; border-radius: 50%;
+      vertical-align: -2px; animation: demo-spin .7s linear infinite;
+    }
+    @keyframes demo-spin { to { transform: rotate(360deg); } }
     [hidden] { display: none !important; }
     .help { margin: 20px 0 0; color: #667085; font-size: 12px; line-height: 1.5; }
     @media (max-width: 520px) {

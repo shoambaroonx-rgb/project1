@@ -39,7 +39,7 @@ async function initializeDemoAccess() {
     });
     button.addEventListener("click", async () => {
       button.disabled = true;
-      button.textContent = "Opening demo…";
+      button.setAttribute("aria-busy", "true");
       error.hidden = true;
 
       try {
@@ -47,7 +47,7 @@ async function initializeDemoAccess() {
         window.location.replace("/index.html");
       } catch (exception) {
         button.disabled = false;
-        button.textContent = "Continue";
+        button.removeAttribute("aria-busy");
         error.hidden = false;
       }
     });
