@@ -1,15 +1,17 @@
 # Running this project on Replit
 
 This is a multi-page HTML and JavaScript dashboard served by Express.
-The `Start application` workflow builds the Clerk client and runs `npm start`
-on port 5000. Open the preview and sign in with the authorized email.
+The `Start application` workflow builds the auth client and runs `npm start`
+on port 5000. Open the preview and sign in with the authorized email and password.
 
-Sign-in uses Replit-managed Clerk. The server grants dashboard access only when
-the account has a verified email matching `APP_ALLOWED_EMAIL`; other accounts
-are denied. Never put user passwords in project files or environment variables:
-the account owner sets a password directly through Clerk's sign-up form.
-Development and Production use separate Clerk user stores, so the authorized
-account must be created separately in each environment.
+Authentication uses PostgreSQL (`users` and `user_sessions` tables) with salted
+`scrypt` password hashes and `HttpOnly` session cookies. Only the email configured
+in `APP_ALLOWED_EMAIL` can sign in; all other emails and wrong passwords are
+rejected with `401`. Never store plaintext passwords in source files or
+environment variables.
+
+On a fresh production database with no users yet, `/login.html` allows a one-time
+setup for `APP_ALLOWED_EMAIL` only; once that account is created, setup is locked.
 
 Dashboard data remains in browser local storage. Payment and withdrawal flows
 are illustrative and do not move real money.

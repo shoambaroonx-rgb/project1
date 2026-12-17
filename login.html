@@ -24,8 +24,8 @@
         #f7f8fb;
     }
     .card {
-      width: min(100%, 500px);
-      padding: 34px;
+      width: min(100%, 460px);
+      padding: 36px;
       border: 1px solid #e4e7ec;
       border-radius: 18px;
       background: #fff;
@@ -42,51 +42,62 @@
     }
     .brand strong { font-size: 15px; }
     h1 { margin: 0; font-size: 25px; letter-spacing: -.025em; }
-    .intro { margin: 8px 0 22px; color: #667085; line-height: 1.5; font-size: 14px; }
-    #auth-loading, #auth-error {
-      margin: 16px 0; padding: 13px; border-radius: 9px; font-size: 13px;
-      line-height: 1.5; text-align: center;
-    }
-    #auth-loading { color: #475467; background: #f8f9fc; }
-    #auth-error { color: #912018; border: 1px solid #fecdca; background: #fef3f2; }
-    #auth-error button {
-      display: block; margin: 10px auto 0; padding: 8px 13px; border: 0;
-      border-radius: 7px; background: #4f46e5; color: #fff; cursor: pointer;
-      font: inherit; font-weight: 650;
-    }
-    #auth-error p { margin: 0; }
+    .intro { margin: 8px 0 24px; color: #667085; line-height: 1.5; font-size: 14px; }
     .notice {
       margin: 0 0 18px; padding: 11px 13px; border: 1px solid #c7d2fe;
       border-radius: 9px; color: #3730a3; background: #eef0ff; font-size: 13px;
       line-height: 1.5;
     }
-    #sign-in-mount, #sign-up-mount { width: 100%; min-width: 0; }
-    .tabs {
-      display: flex; gap: 6px; margin: 0 0 18px; padding: 4px;
-      border-radius: 10px; background: #f2f4f7;
+    #auth-error {
+      margin: 0 0 18px; padding: 11px 13px; border: 1px solid #fecdca;
+      border-radius: 9px; color: #912018; background: #fef3f2; font-size: 13px;
+      line-height: 1.5;
     }
-    .tab {
-      flex: 1; border: 0; border-radius: 7px; padding: 10px 12px;
-      background: transparent; color: #667085; cursor: pointer;
-      font: inherit; font-size: 14px; font-weight: 650; text-align: center;
+    .fields { display: grid; gap: 16px; margin-bottom: 12px; }
+    .field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 650; color: #172033; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .text-input {
+      width: 100%; min-height: 44px; padding: 0 13px;
+      border: 1px solid #d0d5dd; border-radius: 9px; background: #fff;
+      color: #172033; font: inherit; font-size: 14px; outline: none;
+      transition: border-color .15s, box-shadow .15s;
     }
-    .tab[aria-current="page"] {
-      color: #3730a3; background: #fff; box-shadow: 0 1px 3px #1018281a;
+    .text-input::placeholder { color: #98a2b3; }
+    .text-input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, .14);
     }
+    .password-input { padding-right: 64px; }
+    .toggle-password {
+      position: absolute; right: 10px; border: 0; background: transparent;
+      color: #667085; font: inherit; font-size: 12px; font-weight: 650;
+      cursor: pointer; padding: 4px 6px; border-radius: 6px;
+    }
+    .toggle-password:hover { color: #4f46e5; }
+    .forgot-row { margin: 0 0 20px; text-align: right; }
+    .forgot-link { color: #4f46e5; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .forgot-link:hover { text-decoration: underline; }
+    #forgot-message {
+      margin: -10px 0 18px; color: #667085; font-size: 12px; line-height: 1.5;
+    }
+    .submit-button {
+      width: 100%; min-height: 46px; border: 0; border-radius: 9px;
+      background: #4f46e5; color: #fff; cursor: pointer;
+      font: inherit; font-size: 15px; font-weight: 700;
+      transition: background .15s;
+    }
+    .submit-button:hover:not(:disabled) { background: #4338ca; }
+    .submit-button:disabled { cursor: wait; opacity: .7; }
+    .submit-button[aria-busy="true"]::after {
+      content: ""; display: inline-block; width: 13px; height: 13px; margin-left: 10px;
+      border: 2px solid #ffffff70; border-top-color: #fff; border-radius: 50%;
+      vertical-align: -2px; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
     [hidden] { display: none !important; }
-    #access-denied {
-      padding: 16px; border: 1px solid #fecdca; border-radius: 10px;
-      background: #fef3f2;
-    }
-    #access-denied p { margin: 0 0 12px; color: #912018; font-size: 14px; line-height: 1.5; }
-    .sign-out {
-      min-height: 42px; padding: 0 14px; border: 0; border-radius: 8px;
-      background: #4f46e5; color: white; font: inherit; font-weight: 650; cursor: pointer;
-    }
-    .help { margin: 20px 0 0; color: #667085; font-size: 12px; line-height: 1.5; }
     @media (max-width: 520px) {
-      body { padding: 8px; }
-      .card { width: 100%; padding: 18px 10px; }
+      body { padding: 12px; }
+      .card { width: 100%; padding: 24px 18px; }
     }
   </style>
   <script type="module" src="/auth-client.js"></script>
@@ -96,28 +107,42 @@
     <div class="brand"><span class="brandmark" aria-hidden="true"></span><strong>DevArion Partner</strong></div>
     <h1>Welcome back</h1>
     <p class="intro">Sign in to continue to your partner dashboard.</p>
-    <p id="auth-loading" role="status">Loading secure sign-in…</p>
-    <div id="auth-error" role="alert" hidden>
-      <p data-error-message>Sign-in could not load. Check your connection and try again.</p>
-      <button type="button" onclick="location.reload()">Reload</button>
-    </div>
-    <p id="auth-message" class="notice" role="alert" hidden></p>
-    <section id="access-denied" role="alert" hidden>
-      <p>This account is not authorized to access the dashboard.</p>
-      <button id="sign-out-denied" class="sign-out" type="button">Sign out</button>
-    </section>
-    <nav class="tabs" aria-label="Account access">
-      <a class="tab" href="/login.html?mode=signin" id="signin-tab">Sign in</a>
-      <a class="tab" href="/login.html?mode=signup" id="signup-tab">Create account</a>
-    </nav>
-    <section id="sign-in-panel" hidden><div id="sign-in-mount"></div></section>
-    <section id="sign-up-panel" hidden><div id="sign-up-mount"></div></section>
-    <p class="help">Only the authorized email can access this dashboard. Other accounts will be denied.</p>
+    <p id="setup-notice" class="notice" hidden>First-time setup: enter your authorized email and choose a password to activate your account.</p>
+    <div id="auth-error" role="alert" hidden></div>
+    <form id="login-form" novalidate>
+      <div class="fields">
+        <div>
+          <label class="field-label" for="email">Email address</label>
+          <input
+            class="text-input"
+            id="email"
+            name="email"
+            type="email"
+            placeholder="Enter the email address"
+            autocomplete="email"
+            required
+          >
+        </div>
+        <div>
+          <label class="field-label" for="password">Password</label>
+          <div class="input-wrap">
+            <input
+              class="text-input password-input"
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            >
+            <button class="toggle-password" id="toggle-password" type="button" aria-label="Show password">Show</button>
+          </div>
+        </div>
+      </div>
+      <p class="forgot-row"><a class="forgot-link" id="forgot-password" href="#forgot-password">Forgot password?</a></p>
+      <p id="forgot-message" role="status" hidden>Please contact the account administrator to reset your password.</p>
+      <button class="submit-button" id="login-submit" type="submit">Continue</button>
+    </form>
   </main>
-  <script>
-    const mode = new URLSearchParams(location.search).get("mode");
-    const tab = document.getElementById(mode === "signup" ? "signup-tab" : "signin-tab");
-    tab.setAttribute("aria-current", "page");
-  </script>
 </body>
 </html>

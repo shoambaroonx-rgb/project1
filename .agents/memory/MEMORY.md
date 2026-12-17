@@ -1,1 +1,1 @@
-- [Single-email Clerk access](single-email-clerk-access.md) — only the configured verified email should reach dashboard pages; the user wants real sign-in, not public demo access.
+- [Single-email PostgreSQL auth](single-email-pg-auth.md) — uses PostgreSQL `users` and `user_sessions` tables with salted `scrypt` hashes instead of Clerk, restricted to `APP_ALLOWED_EMAIL`.
