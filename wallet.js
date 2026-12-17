@@ -10,8 +10,9 @@ const DA_WALLET = {
   AUDIT_KEY: "da_partner_audit",
   TOTAL: 9200,
   WITHDRAW_FEE: 113,
-  REJECT_MS: 72 * 60 * 60 * 1000,
-  LOCK_MSG: "Withdrawals locked. Multiple payout requests are not allowed. Kindly contact Support.",
+  REJECT_MS: 48 * 60 * 60 * 1000,
+  MAX_REJECTIONS: 5,
+  LOCK_MSG: "Withdrawals locked after 5 rejected payout attempts. Please contact Flovoo Partner Support.",
   PAYMENT_LOCK_MSG: "Withdrawals locked. Pay £200 monthly partner access first — payout requests open only after payment.",
 
   money(n){
@@ -182,8 +183,18 @@ const DA_WALLET = {
     const list = this.read(this.WITHDRAWALS_KEY, []);
     if(list.some(w => w.status === "withdrawing")) return "pending";
     const s = this.getCreditsState();
-    if(s.payoutUsed === true) return "policy";
+    if((s.rejectionsCount || 0) >= this.MAX_REJECTIONS || s.payoutUsed === true) return "policy";
     return null;
+  },
+
+  getRejectionStatus(){
+    const s = this.getCreditsState();
+    const count = Number(s.rejectionsCount || 0);
+    return {
+      count,
+      max: this.MAX_REJECTIONS,
+      remaining: Math.max(0, this.MAX_REJECTIONS - count)
+    };
   },
 
   defaultEarnings(){
@@ -248,6 +259,7 @@ const DA_WALLET = {
   processExpired(){
     const now = Date.now();
     let changed = false;
+    let newlyRejected = 0;
     const list = this.read(this.WITHDRAWALS_KEY, []).map(w=>{
       if(w.status !== "withdrawing") return w;
       let rejectAt = w.rejectAt;
@@ -258,13 +270,25 @@ const DA_WALLET = {
       }
       if(now >= rejectAt){
         changed = true;
-        this.setWithdrawLocked(true);
+        newlyRejected += 1;
         this.logAction("payout", "Payout request rejected · " + this.money(w.amount), w.id + " · funds returned to balance");
         return {...w, status:"rejected", rejectedAt: now, rejectAt};
       }
       return rejectAt === w.rejectAt ? w : {...w, rejectAt};
     });
     if(changed) this.saveWithdrawals(list);
+    if(newlyRejected > 0){
+      const s = this.getCreditsState();
+      s.rejectionsCount = Number(s.rejectionsCount || 0) + newlyRejected;
+      if(s.rejectionsCount >= this.MAX_REJECTIONS){
+        s.payoutUsed = true;
+        this.setWithdrawLocked(true);
+      } else {
+        s.payoutUsed = false;
+        this.setWithdrawLocked(false);
+      }
+      this.saveCreditsState(s);
+    }
     return list;
   },
 
@@ -322,9 +346,15 @@ const DA_WALLET = {
       fee,
       totalDebit,
       method: payload.method,
+      rail: payload.rail || payload.method,
       destination: payload.destination,
+      beneficiaryName: payload.beneficiaryName || null,
       cardName: payload.cardName || null,
       bankName: payload.bankName || null,
+      currency: payload.currency || "USD",
+      convertedAmount: payload.convertedAmount != null ? Number(payload.convertedAmount) : amount,
+      convertedDisplay: payload.convertedDisplay || this.money(amount),
+      exchangeRate: payload.exchangeRate || 1,
       status: "withdrawing",
       createdAt: now,
       rejectAt: now + this.REJECT_MS
@@ -332,8 +362,7 @@ const DA_WALLET = {
 
     list.unshift(item);
     this.saveWithdrawals(list);
-    this.markPayoutSlotUsed();
-    this.logAction("payout", "Payout requested · " + this.money(amount), "Fee " + this.money(fee) + " · " + destination + " · " + item.id);
+    this.logAction("payout", "Payout requested · " + this.money(amount), "Fee " + this.money(fee) + " · " + payload.destination + " · " + item.id);
     return {ok:true, item};
   },
 
@@ -390,6 +419,7 @@ const DA_WALLET = {
     const cycle = this.monthKey(date);
     if(state && state.month === cycle && state.purchasedAt != null){
       if(state.payoutUsed == null) state.payoutUsed = false;
+      if(state.rejectionsCount == null) state.rejectionsCount = 0;
       return state;
     }
     /* December 2026 cycle is already paid (14 Dec 2026) and stays unlocked until 2 Jan 2027 */
@@ -398,14 +428,15 @@ const DA_WALLET = {
         month: cycle,
         credits: this.CREDITS_PER_PACK,
         purchasedAt: new Date(this.INITIAL_PAID_AT).getTime(),
-        payoutUsed: false
+        payoutUsed: false,
+        rejectionsCount: 0
       };
       this.saveCreditsState(unlocked);
       this.setWithdrawLocked(false);
       return unlocked;
     }
     /* On the 2nd of every subsequent month, access automatically locks until paid */
-    const locked = { month: cycle, credits: 0, purchasedAt: null, payoutUsed: false };
+    const locked = { month: cycle, credits: 0, purchasedAt: null, payoutUsed: false, rejectionsCount: 0 };
     this.setWithdrawLocked(true);
     return locked;
   },
@@ -433,7 +464,8 @@ const DA_WALLET = {
       month,
       credits: this.CREDITS_PER_PACK,
       purchasedAt: Date.now(),
-      payoutUsed: false
+      payoutUsed: false,
+      rejectionsCount: 0
     };
     this.saveCreditsState(state);
     this.setWithdrawLocked(false);
