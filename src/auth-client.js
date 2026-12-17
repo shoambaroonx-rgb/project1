@@ -30,7 +30,13 @@ async function initializeDemoAccess() {
 
     const button = document.querySelector("#demo-login");
     const error = document.querySelector("#auth-error");
+    const forgotLink = document.querySelector("#forgot-password");
+    const forgotMessage = document.querySelector("#forgot-message");
     button.disabled = false;
+    forgotLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      forgotMessage.hidden = false;
+    });
     button.addEventListener("click", async () => {
       button.disabled = true;
       button.textContent = "Opening demo…";
@@ -41,7 +47,7 @@ async function initializeDemoAccess() {
         window.location.replace("/index.html");
       } catch (exception) {
         button.disabled = false;
-        button.textContent = "Continue as demo";
+        button.textContent = "Continue";
         error.hidden = false;
       }
     });

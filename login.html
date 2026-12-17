@@ -64,9 +64,12 @@
     .demo-input {
       min-height: 44px; display: flex; align-items: center; padding: 0 12px;
       border: 1px solid #d0d5dd; border-radius: 9px; background: #fff;
-      color: #667085; font-size: 14px;
+      color: #98a2b3; font-size: 14px;
     }
-    .demo-input.masked { letter-spacing: .18em; }
+    .forgot-row { margin: -4px 0 18px; text-align: right; }
+    .forgot-link { color: #4f46e5; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .forgot-link:hover { text-decoration: underline; }
+    #forgot-message { margin: -8px 0 16px; }
     .demo-button {
       width: 100%; min-height: 46px; border: 0; border-radius: 9px;
       background: #4f46e5; color: #fff; cursor: pointer;
@@ -88,7 +91,7 @@
     <div class="brand"><span class="brandmark" aria-hidden="true"></span><strong>DevArion Partner</strong></div>
     <h1>Welcome back</h1>
     <p class="intro">Sign in to continue to your partner dashboard.</p>
-    <p class="demo-warning">Public demo: these sample fields are not real login inputs. No account or password is checked or saved, and anyone can enter.</p>
+    <p class="demo-warning">Demo only: login details are not checked or saved. Anyone can access this dashboard.</p>
     <p id="auth-loading" role="status">Preparing demo access…</p>
     <div id="auth-error" role="alert" hidden>
       Demo access could not load. Check your connection and try again.
@@ -97,15 +100,16 @@
     <div class="demo-fields" role="group" aria-label="Sample login fields, for display only">
       <div>
         <span class="field-label">Email address</span>
-        <div class="demo-input">demo@example.com</div>
+        <div class="demo-input" aria-disabled="true">Enter the email address</div>
       </div>
       <div>
         <span class="field-label">Password</span>
-        <div class="demo-input masked" aria-label="Placeholder dots only">••••••••</div>
+        <div class="demo-input" aria-disabled="true">Enter your password</div>
       </div>
     </div>
-    <button class="demo-button" id="demo-login" type="button" disabled>Continue as demo</button>
-    <p class="help">The example details cannot be edited or submitted. Continue opens the public demo dashboard.</p>
+    <p class="forgot-row"><a class="forgot-link" id="forgot-password" href="#forgot-password">Forgot password?</a></p>
+    <p class="help" id="forgot-message" role="status" hidden>Password reset is not available in this public demo.</p>
+    <button class="demo-button" id="demo-login" type="button" disabled>Continue</button>
   </main>
 </body>
 </html>
