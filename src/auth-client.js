@@ -1,61 +1,149 @@
-async function requestDemoSession(endpoint) {
-  const response = await fetch(endpoint, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { Accept: "application/json" },
+import { Clerk } from "@clerk/clerk-js";
+
+const appearance = {
+  elements: {
+    rootBox: { width: "100%" },
+    cardBox: { width: "100%", maxWidth: "100%" },
+    card: { width: "100%", maxWidth: "100%" },
+  },
+  variables: {
+    colorPrimary: "#4f46e5",
+    colorForeground: "#172033",
+    colorBackground: "#ffffff",
+    colorInput: "#ffffff",
+    colorInputForeground: "#172033",
+    fontFamily: "Inter, Segoe UI, Arial, sans-serif",
+    borderRadius: "10px",
+  },
+};
+
+async function loadClerkUi(publishableKey, proxyUrl) {
+  const clerkDomain = atob(publishableKey.split("_")[2]).slice(0, -1);
+  const uiPath = "/npm/@clerk/ui@1/dist/ui.browser.js";
+  const scriptUrl = proxyUrl
+    ? `${proxyUrl.replace(/\/$/, "")}${uiPath}`
+    : `https://${clerkDomain}${uiPath}`;
+
+  await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = scriptUrl;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Could not load the sign-in form."));
+    document.head.append(script);
   });
-  if (!response.ok) {
-    throw new Error("Demo access is unavailable.");
-  }
 }
 
-async function initializeDemoAccess() {
-  const statusResponse = await fetch("/auth/status", {
+async function fetchAuthStatus() {
+  const response = await fetch("/auth/status", {
     credentials: "same-origin",
     cache: "no-store",
   });
-  if (!statusResponse.ok) {
-    throw new Error("Could not check demo access.");
+  if (!response.ok) {
+    throw new Error("Could not verify account access.");
+  }
+  return response.json();
+}
+
+function showError(message) {
+  const panel = document.querySelector("#auth-error");
+  panel.querySelector("[data-error-message]").textContent = message;
+  panel.hidden = false;
+}
+
+async function initializeAuth() {
+  const configResponse = await fetch("/auth-config", { cache: "no-store" });
+  if (!configResponse.ok) {
+    throw new Error("Authentication is not configured on the server.");
   }
 
-  const status = await statusResponse.json();
+  const { publishableKey, proxyUrl } = await configResponse.json();
+  const clerk = new Clerk(publishableKey);
   const isLoginPage = window.location.pathname === "/login.html";
 
   if (isLoginPage) {
+    await loadClerkUi(publishableKey, proxyUrl);
+    await clerk.load({
+      proxyUrl: proxyUrl || undefined,
+      ui: { ClerkUI: window.__internal_ClerkUICtor },
+      localization: {
+        signIn: {
+          start: {
+            title: "Welcome back",
+            subtitle: "Sign in to continue to your partner dashboard.",
+          },
+        },
+        signUp: {
+          start: {
+            title: "Create your partner account",
+            subtitle: "Only the authorized email can access this dashboard.",
+          },
+        },
+      },
+    });
+
+    const status = await fetchAuthStatus();
     document.querySelector("#auth-loading").hidden = true;
-    if (status.authenticated) {
+
+    if (status.authenticated && status.allowed) {
       window.location.replace("/index.html");
       return;
     }
 
-    const button = document.querySelector("#demo-login");
-    const error = document.querySelector("#auth-error");
-    const forgotLink = document.querySelector("#forgot-password");
-    const forgotMessage = document.querySelector("#forgot-message");
-    button.disabled = false;
-    forgotLink.addEventListener("click", (event) => {
-      event.preventDefault();
-      forgotMessage.hidden = false;
-    });
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      button.setAttribute("aria-busy", "true");
-      error.hidden = true;
+    if (status.authenticated) {
+      document.querySelector("#access-denied").hidden = false;
+      document.querySelector("#sign-out-denied").addEventListener("click", () => {
+        clerk.signOut({ redirectUrl: "/login.html" });
+      });
+      return;
+    }
 
-      try {
-        await requestDemoSession("/demo-login");
-        window.location.replace("/index.html");
-      } catch (exception) {
-        button.disabled = false;
-        button.removeAttribute("aria-busy");
-        error.hidden = false;
-      }
-    });
+    if (clerk.isSignedIn) {
+      showError(
+        "Your sign-in session was not recognized by the dashboard. Reload and try again.",
+      );
+      return;
+    }
+
+    const message = document.querySelector("#auth-message");
+    if (new URLSearchParams(window.location.search).has("access")) {
+      message.hidden = false;
+      message.textContent =
+        "This email is not authorized to access the dashboard. Use the approved account.";
+    }
+
+    const mode = new URLSearchParams(window.location.search).get("mode");
+    if (mode === "signup") {
+      document.querySelector("#sign-in-panel").hidden = true;
+      document.querySelector("#sign-up-panel").hidden = false;
+      clerk.mountSignUp(document.querySelector("#sign-up-mount"), {
+        signInUrl: "/login.html?mode=signin",
+        forceRedirectUrl: "/auth/complete",
+        fallbackRedirectUrl: "/auth/complete",
+        appearance,
+      });
+    } else {
+      document.querySelector("#sign-up-panel").hidden = true;
+      document.querySelector("#sign-in-panel").hidden = false;
+      clerk.mountSignIn(document.querySelector("#sign-in-mount"), {
+        signUpUrl: "/login.html?mode=signup",
+        forceRedirectUrl: "/auth/complete",
+        fallbackRedirectUrl: "/auth/complete",
+        appearance,
+      });
+    }
     return;
   }
 
-  if (!status.authenticated || !status.allowed) {
+  await clerk.load({ proxyUrl: proxyUrl || undefined });
+  const status = await fetchAuthStatus();
+  if (!clerk.isSignedIn || !status.authenticated) {
     window.location.replace("/login.html");
+    return;
+  }
+  if (!status.allowed) {
+    await clerk.signOut({ redirectUrl: "/login.html?access=denied" });
     return;
   }
 
@@ -67,10 +155,8 @@ async function initializeDemoAccess() {
     button.type = "button";
     button.textContent = "Log out";
     button.setAttribute("aria-label", "Log out");
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      await requestDemoSession("/demo-logout");
-      window.location.replace("/login.html");
+    button.addEventListener("click", () => {
+      clerk.signOut({ redirectUrl: "/login.html" });
     });
     header.append(button);
 
@@ -90,11 +176,11 @@ async function initializeDemoAccess() {
   }
 }
 
-initializeDemoAccess().catch((error) => {
-  console.error("Demo access could not be initialized.", error);
+initializeAuth().catch((error) => {
+  console.error("Authentication could not be initialized.", error);
   const loading = document.querySelector("#auth-loading");
   if (loading) loading.hidden = true;
-
-  const errorPanel = document.querySelector("#auth-error");
-  if (errorPanel) errorPanel.hidden = false;
+  if (document.querySelector("#auth-error")) {
+    showError("Sign-in could not load. Check your connection and try again.");
+  }
 });

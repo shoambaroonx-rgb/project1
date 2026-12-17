@@ -1,12 +1,15 @@
 # Running this project on Replit
 
-This is a multi-page HTML and JavaScript demo served by the Express server.
-The `Start application` workflow builds the demo client and runs `npm start`
-on port 5000. Open the preview and choose **Continue as demo**.
+This is a multi-page HTML and JavaScript dashboard served by Express.
+The `Start application` workflow builds the Clerk client and runs `npm start`
+on port 5000. Open the preview and sign in with the authorized email.
 
-`APP_DEMO_MODE=true` enables a public demo session in development and after the
-next publish. It is not real authentication: anyone can enter and view every
-dashboard page. Do not put confidential or real customer data in this demo.
-The demo data is illustrative and stays in each visitor's browser local storage.
+Sign-in uses Replit-managed Clerk. The server grants dashboard access only when
+the account has a verified email matching `APP_ALLOWED_EMAIL`; other accounts
+are denied. Never put user passwords in project files or environment variables:
+the account owner sets a password directly through Clerk's sign-up form.
+Development and Production use separate Clerk user stores, so the authorized
+account must be created separately in each environment.
 
-Payment and withdrawal flows are illustrative and do not move real money.
+Dashboard data remains in browser local storage. Payment and withdrawal flows
+are illustrative and do not move real money.

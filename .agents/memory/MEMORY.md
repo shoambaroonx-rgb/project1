@@ -1,1 +1,1 @@
-- [Public demo access](public-demo-access.md) — the user chose passwordless demo access in both Dev preview and the published app.
+- [Single-email Clerk access](single-email-clerk-access.md) — only the configured verified email should reach dashboard pages; the user wants real sign-in, not public demo access.

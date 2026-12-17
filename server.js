@@ -12,8 +12,6 @@ import {
 const app = express();
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 5000);
-const demoMode = process.env.APP_DEMO_MODE === "true";
-const demoCookieName = "da_demo_session";
 
 const protectedFiles = new Set([
   "index.html",
@@ -31,25 +29,17 @@ const protectedFiles = new Set([
   "wallet.js",
 ]);
 
-if (!demoMode) {
-  app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
-  app.use(
-    clerkMiddleware((req) => ({
-      publishableKey: publishableKeyFromHost(
-        getClerkProxyHost(req) ?? "",
-        process.env.CLERK_PUBLISHABLE_KEY,
-      ),
-    })),
-  );
-}
+app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+app.use(
+  clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })),
+);
 
 app.get("/auth-config", (_req, res) => {
-  if (demoMode) {
-    res.set("Cache-Control", "no-store");
-    res.json({ demoMode: true });
-    return;
-  }
-
   const publishableKey = process.env.CLERK_PUBLISHABLE_KEY;
   if (!publishableKey) {
     res.status(503).json({ error: "Authentication is not configured." });
@@ -61,41 +51,6 @@ app.get("/auth-config", (_req, res) => {
     publishableKey,
     proxyUrl: process.env.VITE_CLERK_PROXY_URL || undefined,
   });
-});
-
-function hasDemoSession(req) {
-  return (req.headers.cookie || "")
-    .split(";")
-    .some((cookie) => cookie.trim() === `${demoCookieName}=1`);
-}
-
-function setDemoSessionCookie(req, res, enabled) {
-  const forwardedProtocol = String(req.headers["x-forwarded-proto"] || "")
-    .split(",")[0]
-    .trim();
-  const secure = forwardedProtocol === "https" ? "; Secure" : "";
-  const value = enabled
-    ? `${demoCookieName}=1; Path=/; HttpOnly; SameSite=Lax${secure}`
-    : `${demoCookieName}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure}`;
-  res.set("Set-Cookie", value);
-}
-
-app.post("/demo-login", (req, res) => {
-  if (!demoMode) {
-    res.status(404).end();
-    return;
-  }
-  setDemoSessionCookie(req, res, true);
-  res.status(204).end();
-});
-
-app.post("/demo-logout", (req, res) => {
-  if (!demoMode) {
-    res.status(404).end();
-    return;
-  }
-  setDemoSessionCookie(req, res, false);
-  res.status(204).end();
 });
 
 async function getAllowedUser(req) {
@@ -122,12 +77,7 @@ function logAuthResult(route, req, allowed) {
 }
 
 app.get("/auth/status", async (req, res) => {
-  if (demoMode) {
-    const authenticated = hasDemoSession(req);
-    res.set("Cache-Control", "no-store");
-    res.json({ authenticated, allowed: authenticated, demoMode: true });
-    return;
-  }
+  res.set("Cache-Control", "no-store");
 
   const { userId } = getAuth(req);
   if (!userId) {
@@ -155,11 +105,6 @@ app.get("/auth-client.js", (_req, res) => {
 });
 
 app.get("/auth/complete", async (req, res) => {
-  if (demoMode) {
-    res.redirect(hasDemoSession(req) ? "/index.html" : "/login.html");
-    return;
-  }
-
   try {
     if (!getAuth(req).userId) {
       logAuthResult("complete", req, false);
@@ -180,15 +125,6 @@ app.get("/auth/complete", async (req, res) => {
 });
 
 async function requireAllowedUser(req, res, next) {
-  if (demoMode) {
-    if (hasDemoSession(req)) {
-      next();
-      return;
-    }
-    res.redirect("/login.html");
-    return;
-  }
-
   try {
     if (!getAuth(req).userId) {
       res.redirect("/login.html");

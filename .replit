@@ -37,7 +37,7 @@ externalPort = 80
 [userenv]
 
 [userenv.shared]
-APP_DEMO_MODE = "true"
+APP_ALLOWED_EMAIL = "contact.devarion@gmail.com"
 
 [deployment]
 deploymentTarget = "autoscale"

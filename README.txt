@@ -1,7 +1,7 @@
 # Partner dashboard (self-contained)
 
-Run `npm run build && npm start`, then open the Replit preview and choose
-**Continue as demo**.
+Run `npm run build && npm start`, then open the Replit preview and sign in or
+create an account with the authorized email.
 
 ## Pages
 - `index.html` — performance, commissions, withdraw entry, project preview
@@ -14,8 +14,8 @@ Run `npm run build && npm start`, then open the Replit preview and choose
 - `profile.html` / `settings.html` — account
 
 ## Rules in this demo
-- Public demo access: anyone can enter; this is not real authentication
-- Dashboard data is illustrative and stored in each visitor's browser
+- Only the configured, verified email can access dashboard pages
+- Dashboard data is illustrative and stored in the browser
 - Monthly partner access: **£200 every month** to unlock new project offers
 - Available withdraw: **$7,500** from TireFaster (29 Sep 2026)
 - Withdrawals stay **Withdrawing** then auto-reject after 24h (local demo timer)
