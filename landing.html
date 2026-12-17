@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Flovoo Partners · Affiliate &amp; Partner Portal</title>
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-elevated: rgba(13, 19, 41, 0.82);
+      --bg-card: rgba(15, 22, 48, 0.76);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(124, 110, 255, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #4d6bfb;
+      --violet: #7c6eff;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle hex mesh + radial atmosphere matching Flovoo */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 68% 48% at 50% 8%, rgba(77, 107, 251, 0.18), transparent 65%),
+        radial-gradient(ellipse 50% 35% at 85% 32%, rgba(124, 110, 255, 0.12), transparent 60%),
+        radial-gradient(ellipse 45% 35% at 15% 60%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--bg);
+    }
+    .bg-mesh::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%234d6bfb' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 98'/%3E%3Cpath d='M28 0L28 34L0 50L0 82L28 98L56 82L56 50L28 34'/%3E%3C/g%3E%3C/svg%3E");
+      mask-image: radial-gradient(ellipse 80% 65% at 50% 20%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 20%, #000 35%, transparent 100%);
+    }
+
+    #particle-wave {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.85;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(5, 8, 22, 0.72);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 750;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8 0%, #4d6bfb 55%, #7c6eff 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(77, 107, 251, 0.45);
+      flex: 0 0 auto;
+    }
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #c7d2fe;
+      background: rgba(77, 107, 251, 0.18);
+      border: 1px solid rgba(124, 110, 255, 0.35);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn-white {
+      color: #0b1024;
+      background: #ffffff;
+      border: 1px solid #ffffff;
+      font-weight: 700;
+    }
+    .btn-white:hover {
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+    .btn-gradient {
+      color: #ffffff;
+      border: 0;
+      background: linear-gradient(95deg, #4d6bfb 0%, #7c6eff 100%);
+      box-shadow: 0 10px 30px rgba(77, 107, 251, 0.35);
+      min-height: 48px;
+      padding: 0 24px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .btn-gradient:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 36px rgba(124, 110, 255, 0.45);
+    }
+    .btn-outline-lg {
+      color: #f1f5f9;
+      background: rgba(15, 22, 48, 0.72);
+      border: 1px solid var(--border);
+      min-height: 48px;
+      padding: 0 22px;
+      font-size: 15px;
+    }
+    .btn-outline-lg:hover {
+      border-color: var(--border-strong);
+      background: rgba(23, 33, 68, 0.85);
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 76px 24px 64px;
+      text-align: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(15, 22, 48, 0.8);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 26px;
+    }
+    .hero-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 10px #f59e0b;
+    }
+    .hero h1 {
+      margin: 0 auto 20px;
+      max-width: 820px;
+      font-size: clamp(36px, 6vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+    .hero h1 .accent-line {
+      display: block;
+      margin-top: 6px;
+      background: linear-gradient(95deg, #c7d2fe 0%, #818cf8 50%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      margin: 0 auto 34px;
+      max-width: 610px;
+      color: var(--muted);
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.65;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .hero-note {
+      color: #64748b;
+      font-size: 13px;
+      margin: 0 0 24px;
+    }
+    .partner-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 22, 48, 0.72);
+      border: 1px solid rgba(77, 107, 251, 0.28);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 52px;
+    }
+    .partner-chip svg { color: #60a5fa; }
+
+    /* Mockup Window Preview */
+    .preview-frame {
+      max-width: 960px;
+      margin: 0 auto;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(11, 16, 35, 0.88);
+      box-shadow:
+        0 32px 90px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(77, 107, 251, 0.12) inset;
+      overflow: hidden;
+      text-align: start;
+    }
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(15, 22, 48, 0.9);
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .window-dots {
+      display: flex;
+      gap: 7px;
+    }
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.28);
+    }
+    .preview-body {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      padding: 22px;
+    }
+    .preview-panel {
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      background: rgba(17, 25, 54, 0.72);
+      padding: 18px;
+    }
+    .preview-label {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .preview-metric {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .preview-metric span {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-inline-start: 8px;
+      vertical-align: middle;
+    }
+    .preview-list {
+      display: grid;
+      gap: 10px;
+    }
+    .preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(8, 12, 28, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 13px;
+    }
+    .preview-row strong { color: #f8fafc; display: block; font-size: 13px; }
+    .preview-row small { color: #94a3b8; font-size: 12px; }
+    .pill-status {
+      font-size: 11px;
+      font-weight: 650;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-blue { color: #93c5fd; background: rgba(59, 130, 246, 0.16); }
+    .pill-green { color: #86efac; background: rgba(34, 197, 94, 0.16); }
+    .pill-violet { color: #c4b5fd; background: rgba(139, 92, 246, 0.18); }
+
+    /* Sections */
+    .section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 72px 24px;
+    }
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 44px;
+    }
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4vw, 38px);
+      letter-spacing: -0.03em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      padding: 26px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      background: rgba(77, 107, 251, 0.16);
+      border: 1px solid rgba(124, 110, 255, 0.3);
+      color: #a5b4fc;
+    }
+    .feature-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: -0.015em;
+    }
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    /* CTA Banner */
+    .cta-box {
+      padding: 46px 32px;
+      border-radius: 20px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(77, 107, 251, 0.28), transparent 65%),
+        rgba(13, 19, 41, 0.88);
+      border: 1px solid rgba(124, 110, 255, 0.3);
+    }
+    .cta-box h2 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3.6vw, 34px);
+      letter-spacing: -0.025em;
+    }
+    .cta-box p {
+      margin: 0 auto 26px;
+      max-width: 540px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      padding: 30px 24px 40px;
+      color: #64748b;
+      font-size: 13px;
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-links a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: #fff; }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .preview-body { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .nav-inner { padding: 0 14px; }
+      .brand-badge { display: none; }
+      .btn-white { display: none; }
+      .hero { padding: 48px 16px 40px; }
+      .section { padding: 48px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <canvas id="particle-wave" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <header class="navbar">
+      <div class="nav-inner">
+        <a class="brand" href="/">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17L12 5L19 17H14.5L12 12.2L9.5 17H5Z" fill="#fff"/>
+            </svg>
+          </span>
+          <span data-i18n="brandName">Flovoo</span>
+          <span class="brand-badge" data-i18n="brandBadge">Partner Portal</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#features" data-i18n="navFeatures">Partner Tools</a>
+          <a href="#workflow" data-i18n="navWorkflow">How it works</a>
+          <a href="https://flovoo.com/ar" target="_blank" rel="noopener noreferrer" data-i18n="navMainSite">Flovoo Main Site</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="btn btn-ghost" id="lang-toggle" type="button">العربية</button>
+          <a class="btn btn-ghost" href="/login.html" data-i18n="navLogin">Sign in</a>
+          <a class="btn btn-white" href="/login.html" data-i18n="navPortal">Open Portal</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-i18n="heroPill">Dedicated Partner &amp; Affiliate Workspace</span>
+        </div>
+
+        <h1>
+          <span data-i18n="heroTitle1">All your Flovoo partner deals,</span>
+          <span class="accent-line" data-i18n="heroTitle2">in one place.</span>
+        </h1>
+
+        <p class="hero-sub" data-i18n="heroSub">
+          Track affiliate referrals, unlock active client project offers, monitor commission settlements, and manage worldwide payouts from your authorized Flovoo partner portal.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-gradient" href="/login.html">
+            <span data-i18n="ctaPrimary">Sign in to Partner Portal</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn-outline-lg" href="#features" data-i18n="ctaSecondary">Explore workspace</a>
+        </div>
+
+        <p class="hero-note" data-i18n="heroNote">Authorized partner access only · Protected workspace</p>
+
+        <div class="partner-chip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L19 5V11C19 16.25 15.9 20.9 12 22C8.1 20.9 5 16.25 5 11V5L12 2Z"/>
+            <path d="M9 12L11 14L15 10"/>
+          </svg>
+          <span data-i18n="partnerChip">Flovoo Affiliate Network · DevArion Partner</span>
+        </div>
+
+        <div class="preview-frame" aria-label="Partner portal preview">
+          <div class="preview-bar">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span data-i18n="previewTitle">partners.flovoo · Workspace Overview</span>
+            <span style="color:#60a5fa;font-weight:600;" data-i18n="previewStatus">Live Sync</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-panel">
+              <div class="preview-label" data-i18n="metricLabel">Available Partner Balance</div>
+              <div class="preview-metric">$7,500 <span data-i18n="metricBadge">Verified</span></div>
+              <div class="preview-list">
+                <div class="preview-row">
+                  <div>
+                    <strong data-i18n="row1Title">Active Project Marketplace</strong>
+                    <small data-i18n="row1Sub">Starter to Enterprise client deals</small>
+                  </div>
+                  <span class="pill-status pill-blue" data-i18n="row1Tag">Marketplace</span>
+                </div>
+                <div class="preview-row">
+                  <div>
+                    <strong data-i18n="row2Title">Commission Settlements</strong>
+                    <small data-i18n="row2Sub">Full ledger &amp; CSV reporting</small>
+                  </div>
+                  <span class="pill-status pill-green" data-i18n="row2Tag">Settled</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-panel">
+              <div class="preview-label" data-i18n="activityLabel">Partner Activity Feed</div>
+              <div class="preview-list" style="margin-top:12px;">
+                <div class="preview-row">
+                  <div>
+                    <strong data-i18n="act1Title">Affiliate Payouts</strong>
+                    <small data-i18n="act1Sub">Worldwide bank &amp; wallet transfers</small>
+                  </div>
+                  <span class="pill-status pill-violet" data-i18n="act1Tag">Ready</span>
+                </div>
+                <div class="preview-row">
+                  <div>
+                    <strong data-i18n="act2Title">Team &amp; Role Access</strong>
+                    <small data-i18n="act2Sub">Invite managers &amp; track permissions</small>
+                  </div>
+                  <span class="pill-status pill-blue" data-i18n="act2Tag">Active</span>
+                </div>
+                <div class="preview-row">
+                  <div>
+                    <strong data-i18n="act3Title">Partner Support Desk</strong>
+                    <small data-i18n="act3Sub">Priority assistance for affiliates</small>
+                  </div>
+                  <span class="pill-status pill-green" data-i18n="act3Tag">24/7</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-head">
+          <h2 data-i18n="featHeading">Built for Flovoo Affiliate Partners</h2>
+          <p data-i18n="featSub">Everything you need to manage client projects, monitor recurring earnings, and withdraw commissions seamlessly.</p>
+        </div>
+        <div class="cards-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f1Title">Client Project Offers</h3>
+            <p data-i18n="f1Desc">Browse verified partner projects, unlock new tiers, and keep every delivery milestone organized from one dashboard.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f2Title">Earnings &amp; Worldwide Payouts</h3>
+            <p data-i18n="f2Desc">Review detailed settlement records, export CSV reports, and submit withdrawal requests directly to your payout account.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3 data-i18n="f3Title">Private Partner Security</h3>
+            <p data-i18n="f3Desc">Protected behind verified email and password authentication so only your authorized partner account can view dashboard data.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="workflow" style="padding-top:12px;">
+        <div class="cta-box">
+          <h2 data-i18n="ctaHeading">Ready to access your partner dashboard?</h2>
+          <p data-i18n="ctaDesc">Sign in with your authorized partner credentials to view commissions, projects, team activity, and payouts.</p>
+          <a class="btn btn-gradient" href="/login.html">
+            <span data-i18n="ctaButton">Continue to Sign in</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span data-i18n="footerCopy">Flovoo Partner Portal · Operated by DevArion Partner</span>
+        <div class="footer-links">
+          <a href="https://flovoo.com/ar" target="_blank" rel="noopener noreferrer" data-i18n="footerFlovoo">flovoo.com</a>
+          <a href="/login.html" data-i18n="footerLogin">Partner Sign in</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Subtle glowing particle wave inspired by Flovoo hero background
+    (function () {
+      const canvas = document.getElementById("particle-wave");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let particles = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(220, Math.floor((width * height) / 7000));
+        particles = Array.from({ length: count }, (_, i) => {
+          const progress = i / count;
+          return {
+            x: Math.random() * width,
+            baseY: height * (0.28 + 0.5 * (1 - progress)) + (Math.random() - 0.5) * 180,
+            radius: Math.random() * 1.8 + 0.6,
+            speed: 0.12 + Math.random() * 0.25,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 3 === 0 ? "#38bdf8" : i % 3 === 1 ? "#4d6bfb" : "#a78bfa",
+            alpha: 0.25 + Math.random() * 0.55,
+          };
+        });
+      }
+
+      let t = 0;
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        t += 0.008;
+        for (const p of particles) {
+          p.x += p.speed;
+          if (p.x > width + 10) p.x = -10;
+          const waveY =
+            Math.sin(p.x * 0.0035 + t + p.phase) * 34 +
+            Math.cos(p.x * 0.0018 - t * 0.7) * 20;
+          const y = p.baseY + waveY;
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      draw();
+    })();
+
+    // Bilingual English / Arabic toggle matching Flovoo
+    (function () {
+      const translations = {
+        en: {
+          dir: "ltr",
+          toggle: "العربية",
+          brandName: "Flovoo",
+          brandBadge: "Partner Portal",
+          navFeatures: "Partner Tools",
+          navWorkflow: "How it works",
+          navMainSite: "Flovoo Main Site",
+          navLogin: "Sign in",
+          navPortal: "Open Portal",
+          heroPill: "Dedicated Partner & Affiliate Workspace",
+          heroTitle1: "All your Flovoo partner deals,",
+          heroTitle2: "in one place.",
+          heroSub: "Track affiliate referrals, unlock active client project offers, monitor commission settlements, and manage worldwide payouts from your authorized Flovoo partner portal.",
+          ctaPrimary: "Sign in to Partner Portal",
+          ctaSecondary: "Explore workspace",
+          heroNote: "Authorized partner access only · Protected workspace",
+          partnerChip: "Flovoo Affiliate Network · DevArion Partner",
+          previewTitle: "partners.flovoo · Workspace Overview",
+          previewStatus: "Live Sync",
+          metricLabel: "Available Partner Balance",
+          metricBadge: "Verified",
+          row1Title: "Active Project Marketplace",
+          row1Sub: "Starter to Enterprise client deals",
+          row1Tag: "Marketplace",
+          row2Title: "Commission Settlements",
+          row2Sub: "Full ledger & CSV reporting",
+          row2Tag: "Settled",
+          activityLabel: "Partner Activity Feed",
+          act1Title: "Affiliate Payouts",
+          act1Sub: "Worldwide bank & wallet transfers",
+          act1Tag: "Ready",
+          act2Title: "Team & Role Access",
+          act2Sub: "Invite managers & track permissions",
+          act2Tag: "Active",
+          act3Title: "Partner Support Desk",
+          act3Sub: "Priority assistance for affiliates",
+          act3Tag: "24/7",
+          featHeading: "Built for Flovoo Affiliate Partners",
+          featSub: "Everything you need to manage client projects, monitor recurring earnings, and withdraw commissions seamlessly.",
+          f1Title: "Client Project Offers",
+          f1Desc: "Browse verified partner projects, unlock new tiers, and keep every delivery milestone organized from one dashboard.",
+          f2Title: "Earnings & Worldwide Payouts",
+          f2Desc: "Review detailed settlement records, export CSV reports, and submit withdrawal requests directly to your payout account.",
+          f3Title: "Private Partner Security",
+          f3Desc: "Protected behind verified email and password authentication so only your authorized partner account can view dashboard data.",
+          ctaHeading: "Ready to access your partner dashboard?",
+          ctaDesc: "Sign in with your authorized partner credentials to view commissions, projects, team activity, and payouts.",
+          ctaButton: "Continue to Sign in",
+          footerCopy: "Flovoo Partner Portal · Operated by DevArion Partner",
+          footerFlovoo: "flovoo.com",
+          footerLogin: "Partner Sign in",
+        },
+        ar: {
+          dir: "rtl",
+          toggle: "English",
+          brandName: "فلوفو",
+          brandBadge: "بوابة الشركاء",
+          navFeatures: "أدوات الشريك",
+          navWorkflow: "آلية العمل",
+          navMainSite: "موقع فلوفو الرئيسي",
+          navLogin: "تسجيل الدخول",
+          navPortal: "افتح البوابة",
+          heroPill: "مساحة عمل مخصصة لشركاء ووكلاء فلوفو",
+          heroTitle1: "كل صفقات شركاء فلوفو،",
+          heroTitle2: "في مكان واحد.",
+          heroSub: "تابع الإحالات والعمولات، افتح عروض مشاريع العملاء، واطلب سحب أرباحك عالمياً من خلال بوابة شركاء فلوفو المعتمدة.",
+          ctaPrimary: "تسجيل الدخول لبوابة الشركاء",
+          ctaSecondary: "استكشف المساحة",
+          heroNote: "الدخول متاح للشركاء المعتمدين فقط · مساحة محمية",
+          partnerChip: "شبكة شركاء فلوفو · DevArion Partner",
+          previewTitle: "partners.flovoo · نظرة عامة على البوابة",
+          previewStatus: "مزامنة مباشرة",
+          metricLabel: "الرصيد المتاح للسحب",
+          metricBadge: "موثّق",
+          row1Title: "سوق المشاريع النشطة",
+          row1Sub: "عروض العملاء من الباقات الأساسية للمؤسسات",
+          row1Tag: "المشاريع",
+          row2Title: "تسويات العمولات",
+          row2Sub: "سجل كامل مع تصدير CSV",
+          row2Tag: "مكتمل",
+          activityLabel: "سجل نشاط الشريك",
+          act1Title: "مدفوعات الشركاء",
+          act1Sub: "تحويلات بنكية ومحافظ عالمية",
+          act1Tag: "جاهز",
+          act2Title: "الفريق والصلاحيات",
+          act2Sub: "إدارة الأعضاء وتتبع المهام",
+          act2Tag: "نشط",
+          act3Title: "دعم الشركاء",
+          act3Sub: "مساعدة ذات أولوية للوكلاء",
+          act3Tag: "24/7",
+          featHeading: "مصممة لشركاء ووكلاء فلوفو",
+          featSub: "كل ما تحتاجه لإدارة مشاريع العملاء، متابعة الأرباح المستمرة، وسحب العمولات بكل سهولة.",
+          f1Title: "عروض مشاريع العملاء",
+          f1Desc: "استعرض المشاريع المعتمدة، افتح مستويات جديدة، وتابع كل مرحلة من لوحة تحكم واحدة.",
+          f2Title: "الأرباح والسحب العالمي",
+          f2Desc: "راجع تفاصيل التسويات، صدّر التقارير، وقدّم طلبات السحب مباشرة إلى حسابك.",
+          f3Title: "أمان وخصوصية للشريك",
+          f3Desc: "محمية بتسجيل دخول آمن بالبريد وكلمة المرور بحيث لا يصل إلى البيانات إلا الحساب المعتمد.",
+          ctaHeading: "جاهز للدخول إلى لوحة الشريك؟",
+          ctaDesc: "سجّل الدخول بحساب الشريك المعتمد لمتابعة العمولات والمشاريع والمدفوعات.",
+          ctaButton: "المتابعة لتسجيل الدخول",
+          footerCopy: "بوابة شركاء فلوفو · بإدارة DevArion Partner",
+          footerFlovoo: "flovoo.com",
+          footerLogin: "تسجيل دخول الشريك",
+        },
+      };
+
+      let lang = "en";
+      const toggleBtn = document.getElementById("lang-toggle");
+      function applyLang(next) {
+        lang = next;
+        const dict = translations[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = dict.dir;
+        toggleBtn.textContent = dict.toggle;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        applyLang(lang === "en" ? "ar" : "en");
+      });
+    })();
+  </script>
+</body>
+</html>

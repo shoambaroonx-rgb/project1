@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>Sign in · DevArion Partner</title>
+  <meta name="color-scheme" content="dark">
+  <title>Sign in · Flovoo Partner Portal</title>
   <style>
     :root {
-      font-family: Inter, "Segoe UI", Arial, sans-serif;
-      color: #172033;
-      background: #f7f8fb;
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color: #f8fafc;
+      background: #050816;
       font-synthesis: none;
     }
     * { box-sizing: border-box; }
@@ -20,73 +20,114 @@
       place-items: center;
       padding: 24px;
       background:
-        radial-gradient(circle at 12% 8%, rgba(79, 70, 229, .09), transparent 28rem),
-        #f7f8fb;
+        radial-gradient(ellipse 65% 45% at 50% 0%, rgba(77, 107, 251, 0.22), transparent 65%),
+        radial-gradient(ellipse 40% 35% at 85% 85%, rgba(124, 110, 255, 0.14), transparent 60%),
+        #050816;
+      position: relative;
     }
-    .card {
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%234d6bfb' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 98'/%3E%3Cpath d='M28 0L28 34L0 50L0 82L28 98L56 82L56 50L28 34'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
       width: min(100%, 460px);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: #f8fafc; }
+    .card {
+      width: 100%;
       padding: 36px;
-      border: 1px solid #e4e7ec;
+      border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 18px;
-      background: #fff;
-      box-shadow: 0 18px 55px rgba(16, 24, 40, .09);
+      background: rgba(13, 19, 41, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.55),
+        0 1px 0 rgba(124, 110, 255, 0.28) inset;
     }
-    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
-    .brandmark {
-      width: 38px; height: 38px; border-radius: 50%; background: #4d55df;
-      position: relative; flex: 0 0 auto;
+    .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 26px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8 0%, #4d6bfb 55%, #7c6eff 100%);
+      display: grid; place-items: center;
+      box-shadow: 0 0 18px rgba(77, 107, 251, 0.45);
+      flex: 0 0 auto;
     }
-    .brandmark::after {
-      content: ""; position: absolute; width: 19px; height: 19px; left: 0; bottom: 0;
-      border-radius: 50%; background: #eaf0ff;
+    .brand strong { font-size: 16px; letter-spacing: -0.02em; }
+    .brand-badge {
+      font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.03em;
+      padding: 3px 8px; border-radius: 999px; color: #c7d2fe;
+      background: rgba(77, 107, 251, 0.2); border: 1px solid rgba(124, 110, 255, 0.35);
     }
-    .brand strong { font-size: 15px; }
-    h1 { margin: 0; font-size: 25px; letter-spacing: -.025em; }
-    .intro { margin: 8px 0 24px; color: #667085; line-height: 1.5; font-size: 14px; }
+    h1 { margin: 0; font-size: 25px; letter-spacing: -.025em; color: #fff; }
+    .intro { margin: 8px 0 24px; color: #94a3b8; line-height: 1.5; font-size: 14px; }
     .notice {
-      margin: 0 0 18px; padding: 11px 13px; border: 1px solid #c7d2fe;
-      border-radius: 9px; color: #3730a3; background: #eef0ff; font-size: 13px;
+      margin: 0 0 18px; padding: 11px 13px; border: 1px solid rgba(124, 110, 255, 0.4);
+      border-radius: 9px; color: #e0e7ff; background: rgba(77, 107, 251, 0.16); font-size: 13px;
       line-height: 1.5;
     }
     #auth-error {
-      margin: 0 0 18px; padding: 11px 13px; border: 1px solid #fecdca;
-      border-radius: 9px; color: #912018; background: #fef3f2; font-size: 13px;
+      margin: 0 0 18px; padding: 11px 13px; border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 9px; color: #fecaca; background: rgba(153, 27, 27, 0.28); font-size: 13px;
       line-height: 1.5;
     }
     .fields { display: grid; gap: 16px; margin-bottom: 12px; }
-    .field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 650; color: #172033; }
+    .field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #e2e8f0; }
     .input-wrap { position: relative; display: flex; align-items: center; }
     .text-input {
       width: 100%; min-height: 44px; padding: 0 13px;
-      border: 1px solid #d0d5dd; border-radius: 9px; background: #fff;
-      color: #172033; font: inherit; font-size: 14px; outline: none;
+      border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 9px;
+      background: rgba(8, 12, 28, 0.85); color: #f8fafc;
+      font: inherit; font-size: 14px; outline: none;
       transition: border-color .15s, box-shadow .15s;
     }
-    .text-input::placeholder { color: #98a2b3; }
+    .text-input::placeholder { color: #64748b; }
     .text-input:focus {
-      border-color: #4f46e5;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, .14);
+      border-color: #4d6bfb;
+      box-shadow: 0 0 0 3px rgba(77, 107, 251, .22);
     }
     .password-input { padding-right: 64px; }
     .toggle-password {
       position: absolute; right: 10px; border: 0; background: transparent;
-      color: #667085; font: inherit; font-size: 12px; font-weight: 650;
+      color: #94a3b8; font: inherit; font-size: 12px; font-weight: 650;
       cursor: pointer; padding: 4px 6px; border-radius: 6px;
     }
-    .toggle-password:hover { color: #4f46e5; }
+    .toggle-password:hover { color: #c7d2fe; }
     .forgot-row { margin: 0 0 20px; text-align: right; }
-    .forgot-link { color: #4f46e5; font-size: 13px; font-weight: 600; text-decoration: none; }
-    .forgot-link:hover { text-decoration: underline; }
+    .forgot-link { color: #93c5fd; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .forgot-link:hover { text-decoration: underline; color: #bfdbfe; }
     #forgot-message {
-      margin: -10px 0 18px; color: #667085; font-size: 12px; line-height: 1.5;
+      margin: -10px 0 18px; color: #94a3b8; font-size: 12px; line-height: 1.5;
     }
     .submit-button {
-      width: 100%; min-height: 46px; border: 0; border-radius: 9px;
-      background: #4f46e5; color: #fff; cursor: pointer;
+      width: 100%; min-height: 46px; border: 0; border-radius: 10px;
+      background: linear-gradient(95deg, #4d6bfb 0%, #7c6eff 100%);
+      color: #fff; cursor: pointer;
       font: inherit; font-size: 15px; font-weight: 700;
-      transition: background .15s;
+      box-shadow: 0 10px 26px rgba(77, 107, 251, 0.32);
+      transition: transform .15s, box-shadow .15s;
     }
-    .submit-button:hover:not(:disabled) { background: #4338ca; }
+    .submit-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(124, 110, 255, 0.42);
+    }
     .submit-button:disabled { cursor: wait; opacity: .7; }
     .submit-button[aria-busy="true"]::after {
       content: ""; display: inline-block; width: 13px; height: 13px; margin-left: 10px;
@@ -96,53 +137,64 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     [hidden] { display: none !important; }
     @media (max-width: 520px) {
-      body { padding: 12px; }
-      .card { width: 100%; padding: 24px 18px; }
+      body { padding: 14px; }
+      .card { padding: 24px 18px; }
     }
   </style>
   <script type="module" src="/auth-client.js"></script>
 </head>
 <body>
-  <main class="card">
-    <div class="brand"><span class="brandmark" aria-hidden="true"></span><strong>DevArion Partner</strong></div>
-    <h1>Welcome back</h1>
-    <p class="intro">Sign in to continue to your partner dashboard.</p>
-    <p id="setup-notice" class="notice" hidden>First-time setup: enter your authorized email and choose a password to activate your account.</p>
-    <div id="auth-error" role="alert" hidden></div>
-    <form id="login-form" novalidate>
-      <div class="fields">
-        <div>
-          <label class="field-label" for="email">Email address</label>
-          <input
-            class="text-input"
-            id="email"
-            name="email"
-            type="email"
-            placeholder="Enter the email address"
-            autocomplete="email"
-            required
-          >
-        </div>
-        <div>
-          <label class="field-label" for="password">Password</label>
-          <div class="input-wrap">
+  <div class="wrap">
+    <a class="back-link" href="/">← Back to Flovoo Partner Portal</a>
+    <main class="card">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M5 17L12 5L19 17H14.5L12 12.2L9.5 17H5Z" fill="#fff"/>
+          </svg>
+        </span>
+        <strong>Flovoo</strong>
+        <span class="brand-badge">Partner Portal</span>
+      </div>
+      <h1>Welcome back</h1>
+      <p class="intro">Sign in to continue to your partner dashboard.</p>
+      <p id="setup-notice" class="notice" hidden>First-time setup: enter your authorized email and choose a password to activate your account.</p>
+      <div id="auth-error" role="alert" hidden></div>
+      <form id="login-form" novalidate>
+        <div class="fields">
+          <div>
+            <label class="field-label" for="email">Email address</label>
             <input
-              class="text-input password-input"
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Enter your password"
-              autocomplete="current-password"
+              class="text-input"
+              id="email"
+              name="email"
+              type="email"
+              placeholder="Enter the email address"
+              autocomplete="email"
               required
             >
-            <button class="toggle-password" id="toggle-password" type="button" aria-label="Show password">Show</button>
+          </div>
+          <div>
+            <label class="field-label" for="password">Password</label>
+            <div class="input-wrap">
+              <input
+                class="text-input password-input"
+                id="password"
+                name="password"
+                type="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+              <button class="toggle-password" id="toggle-password" type="button" aria-label="Show password">Show</button>
+            </div>
           </div>
         </div>
-      </div>
-      <p class="forgot-row"><a class="forgot-link" id="forgot-password" href="#forgot-password">Forgot password?</a></p>
-      <p id="forgot-message" role="status" hidden>Please contact the account administrator to reset your password.</p>
-      <button class="submit-button" id="login-submit" type="submit">Continue</button>
-    </form>
-  </main>
+        <p class="forgot-row"><a class="forgot-link" id="forgot-password" href="#forgot-password">Forgot password?</a></p>
+        <p id="forgot-message" role="status" hidden>Please contact the account administrator to reset your password.</p>
+        <button class="submit-button" id="login-submit" type="submit">Continue</button>
+      </form>
+    </main>
+  </div>
 </body>
 </html>

@@ -309,8 +309,19 @@ async function requireAllowedUser(req, res, next) {
   }
 }
 
-app.get("/", requireAllowedUser, (_req, res) => {
-  res.sendFile(path.join(root, "index.html"));
+app.get("/", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const user = await getSessionUser(req);
+    if (user) {
+      res.redirect("/index.html");
+      return;
+    }
+    res.sendFile(path.join(root, "landing.html"));
+  } catch (error) {
+    console.error("Failed to check session on landing page.", error);
+    res.sendFile(path.join(root, "landing.html"));
+  }
 });
 
 app.get("/:file", requireAllowedUser, (req, res, next) => {
