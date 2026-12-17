@@ -30,7 +30,10 @@ async function loadClerkUi(publishableKey, proxyUrl) {
     script.async = true;
     script.crossOrigin = "anonymous";
     script.onload = resolve;
-    script.onerror = () => reject(new Error("Could not load the sign-in form."));
+    script.onerror = () => {
+      const host = new URL(scriptUrl).host;
+      reject(new Error(`Could not load the Clerk sign-in UI from ${host}.`));
+    };
     document.head.append(script);
   });
 }
@@ -181,6 +184,10 @@ initializeAuth().catch((error) => {
   const loading = document.querySelector("#auth-loading");
   if (loading) loading.hidden = true;
   if (document.querySelector("#auth-error")) {
-    showError("Sign-in could not load. Check your connection and try again.");
+    showError(
+      error instanceof Error
+        ? error.message
+        : "Sign-in could not load. Check your connection and try again.",
+    );
   }
 });

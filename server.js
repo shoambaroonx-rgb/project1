@@ -40,6 +40,7 @@ app.use(
 );
 
 app.get("/auth-config", (_req, res) => {
+  res.set("Cache-Control", "no-store");
   const publishableKey = process.env.CLERK_PUBLISHABLE_KEY;
   if (!publishableKey) {
     res.status(503).json({ error: "Authentication is not configured." });
@@ -97,10 +98,12 @@ app.get("/auth/status", async (req, res) => {
 });
 
 app.get("/login.html", (_req, res) => {
+  res.set("Cache-Control", "no-store");
   res.sendFile(path.join(root, "login.html"));
 });
 
 app.get("/auth-client.js", (_req, res) => {
+  res.set("Cache-Control", "no-store");
   res.sendFile(path.join(root, "public", "auth-client.js"));
 });
 
