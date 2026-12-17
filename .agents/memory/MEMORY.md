@@ -1,1 +1,1 @@
-- [Clerk sign-in loading feedback](clerk-login-load-state.md) — keep initialization status visible and provide recovery if the auth UI fails to mount.
+- [Public demo access](public-demo-access.md) — the user chose passwordless demo access in both Dev preview and the published app.
