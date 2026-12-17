@@ -35,13 +35,14 @@ const protectedFiles = new Set([
   "platform.js",
   "wallet.js",
   "messaging.js",
+  "receipt-pdf.js",
 ]);
 
 const loginAttempts = new Map();
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX_ATTEMPTS = 25;
 
-app.use(express.json({ limit: "16kb" }));
+app.use(express.json({ limit: "2mb" }));
 
 function getAllowedEmail() {
   return process.env.APP_ALLOWED_EMAIL?.trim().toLowerCase() || "";
@@ -550,6 +551,85 @@ app.post("/api/support-chat", requireAllowedUser, async (req, res) => {
   } catch (error) {
     console.error("Support chat failed.", error);
     res.status(503).json({ error: "Support assistant is temporarily unavailable. Please try again." });
+  }
+});
+
+const SYNCED_STATE_KEYS = new Set([
+  "da_profile",
+  "da_profile_ver",
+  "da_subscriptions",
+  "da_subscriptions_ver",
+  "da_settings",
+  "da_withdrawals",
+  "da_paid_payouts",
+  "da_withdraw_locked",
+  "da_month_credits",
+  "da_project_decisions",
+  "da_client_threads_v4",
+  "da_project_bids_v1",
+  "da_team",
+  "da_activity",
+  "da_notifications",
+  "da_notif_read_at",
+  "da_action_log",
+]);
+
+app.get("/api/state", requireAllowedUser, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const result = await pool.query(
+      "SELECT state_key, state_value FROM partner_state WHERE user_id = $1",
+      [req.user.id],
+    );
+    const state = {};
+    for (const row of result.rows) {
+      if (SYNCED_STATE_KEYS.has(row.state_key)) {
+        state[row.state_key] = row.state_value;
+      }
+    }
+    res.json({ state });
+  } catch (error) {
+    console.error("Failed to load synced partner state.", error);
+    res.status(503).json({ error: "Could not load partner state." });
+  }
+});
+
+app.put("/api/state", requireAllowedUser, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const entries = req.body?.entries;
+  if (!entries || typeof entries !== "object" || Array.isArray(entries)) {
+    res.status(400).json({ error: "Invalid state payload." });
+    return;
+  }
+
+  const keys = Object.keys(entries).filter((k) => SYNCED_STATE_KEYS.has(k));
+  if (keys.length === 0) {
+    res.json({ saved: 0 });
+    return;
+  }
+
+  try {
+    for (const key of keys) {
+      const value = entries[key];
+      if (value === null) {
+        await pool.query(
+          "DELETE FROM partner_state WHERE user_id = $1 AND state_key = $2",
+          [req.user.id, key],
+        );
+      } else {
+        await pool.query(
+          `INSERT INTO partner_state (user_id, state_key, state_value, updated_at)
+           VALUES ($1, $2, $3::jsonb, NOW())
+           ON CONFLICT (user_id, state_key)
+           DO UPDATE SET state_value = EXCLUDED.state_value, updated_at = NOW()`,
+          [req.user.id, key, JSON.stringify(value)],
+        );
+      }
+    }
+    res.json({ saved: keys.length });
+  } catch (error) {
+    console.error("Failed to save synced partner state.", error);
+    res.status(503).json({ error: "Could not save partner state." });
   }
 });
 

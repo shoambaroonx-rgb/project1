@@ -199,6 +199,7 @@ tr:hover td{background:#fafafa}
 
 <script src="wallet.js"></script>
 <script src="account.js"></script>
+<script src="receipt-pdf.js"></script>
 <script>
 const profile = DA_ACCOUNT.getProfile();
 document.getElementById("billCompany").textContent = profile.legalName || profile.company;
@@ -252,7 +253,11 @@ document.getElementById("txnBody").addEventListener("click", e=>{
   const a = e.target.closest("[data-inv]");
   if(!a) return;
   e.preventDefault();
-  toast("Invoice " + a.dataset.inv + " downloaded");
+  const inv = list.find(x => x.id === a.dataset.inv);
+  if(inv && typeof DA_RECEIPTS !== "undefined"){
+    DA_RECEIPTS.openInvoicePdf(inv, profile);
+    toast("Opening PDF for " + inv.id);
+  }
 });
 document.getElementById("exportCsv").onclick = ()=>{
   const rows = [["Invoice","Month","Period","Paid","Method","Amount","Auth"]];
