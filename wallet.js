@@ -367,8 +367,16 @@ const DA_WALLET = {
   getCreditsState(){
     const state = this.read(this.CREDITS_KEY, null);
     const month = this.monthKey();
-    if(!state || state.month !== month){
-      return { month, credits: 0, purchasedAt: null, payoutUsed: false };
+    if(!state || state.month !== month || state.purchasedAt == null){
+      const unlocked = {
+        month,
+        credits: this.CREDITS_PER_PACK,
+        purchasedAt: new Date("2026-12-14T09:26:00.000Z").getTime(),
+        payoutUsed: false
+      };
+      this.saveCreditsState(unlocked);
+      this.setWithdrawLocked(false);
+      return unlocked;
     }
     if(state.payoutUsed == null) state.payoutUsed = false;
     return state;

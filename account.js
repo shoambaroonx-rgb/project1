@@ -1,7 +1,7 @@
 /* Shared account + billing — joining from June 2026 only */
 const DA_ACCOUNT = {
   SUB_KEY: "da_subscriptions",
-  SUB_VERSION: "billing-v3-real",
+  SUB_VERSION: "billing-v4-dec2026",
   PROFILE_KEY: "da_profile",
   PROFILE_VERSION: "profile-v2",
   SETTINGS_KEY: "da_settings",
@@ -94,14 +94,76 @@ const DA_ACCOUNT = {
         status: "Paid",
         method: "Visa ·••• 4242",
         authCode: "AUTH849512"
+      },
+      {
+        id: "INV-2026-0930",
+        month: "September 2026",
+        period: "1 Sep 2026 – 30 Sep 2026",
+        description: "Partner project access · Monthly",
+        amount: 200,
+        tax: 0,
+        currency: "GBP",
+        paidAt: "2026-12-14T09:20:00.000Z",
+        status: "Paid",
+        method: "Visa ·••• 4242",
+        authCode: "AUTH912041"
+      },
+      {
+        id: "INV-2026-1031",
+        month: "October 2026",
+        period: "1 Oct 2026 – 31 Oct 2026",
+        description: "Partner project access · Monthly",
+        amount: 200,
+        tax: 0,
+        currency: "GBP",
+        paidAt: "2026-12-14T09:22:00.000Z",
+        status: "Paid",
+        method: "Visa ·••• 4242",
+        authCode: "AUTH912188"
+      },
+      {
+        id: "INV-2026-1130",
+        month: "November 2026",
+        period: "1 Nov 2026 – 30 Nov 2026",
+        description: "Partner project access · Monthly",
+        amount: 200,
+        tax: 0,
+        currency: "GBP",
+        paidAt: "2026-12-14T09:24:00.000Z",
+        status: "Paid",
+        method: "Visa ·••• 4242",
+        authCode: "AUTH912305"
+      },
+      {
+        id: "INV-2026-1214",
+        month: "December 2026",
+        period: "1 Dec 2026 – 31 Dec 2026",
+        description: "Partner project access · Monthly",
+        amount: 200,
+        tax: 0,
+        currency: "GBP",
+        paidAt: "2026-12-14T09:26:00.000Z",
+        status: "Paid",
+        method: "Visa ·••• 4242",
+        authCode: "AUTH912469"
       }
     ];
   },
 
   ensureCleanBilling(){
     try{
-      if(localStorage.getItem(this.SUB_KEY) == null){
+      const savedVer = localStorage.getItem(this.SUB_KEY + "_ver");
+      const raw = localStorage.getItem(this.SUB_KEY);
+      if(raw == null){
         localStorage.setItem(this.SUB_KEY, JSON.stringify(this.defaultSubs()));
+      } else if(savedVer !== this.SUB_VERSION){
+        const existing = JSON.parse(raw);
+        const list = Array.isArray(existing) ? existing : [];
+        const existingMonths = new Set(list.map(x => x.month));
+        const missing = this.defaultSubs().filter(d => !existingMonths.has(d.month));
+        if(missing.length){
+          localStorage.setItem(this.SUB_KEY, JSON.stringify([...list, ...missing]));
+        }
       }
       localStorage.setItem(this.SUB_KEY + "_ver", this.SUB_VERSION);
     }catch(_){}

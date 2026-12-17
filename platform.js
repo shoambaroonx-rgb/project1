@@ -122,6 +122,10 @@ const DA_PLATFORM = {
 
   defaultActivity(){
     return [
+      { id:"A14", type:"billing", title:"December subscription paid · £200", detail:"Invoice INV-2026-1214 · Access unlocked", at:"2026-12-14T09:26:00.000Z" },
+      { id:"A13", type:"billing", title:"November subscription paid · £200", detail:"Invoice INV-2026-1130", at:"2026-12-14T09:24:00.000Z" },
+      { id:"A12", type:"billing", title:"October subscription paid · £200", detail:"Invoice INV-2026-1031", at:"2026-12-14T09:22:00.000Z" },
+      { id:"A11", type:"billing", title:"September subscription paid · £200", detail:"Invoice INV-2026-0930", at:"2026-12-14T09:20:00.000Z" },
       { id:"A1", type:"earning", title:"TireFaster credited $9,200.00", detail:"Available to withdraw", at:"2026-09-29T16:30:00.000Z" },
       { id:"A2", type:"billing", title:"August subscription paid · £200", detail:"Invoice INV-2026-0831", at:"2026-09-29T09:18:00.000Z" },
       { id:"A3", type:"billing", title:"July subscription paid · £200", detail:"Invoice INV-2026-0722", at:"2026-09-29T09:14:00.000Z" },
@@ -173,7 +177,7 @@ const DA_PLATFORM = {
 
   defaultNotifs(){
     return [
-      { id:"N1", title:"Monthly access due", body:"Pay £200 to unlock October project offers.", unread:true, at:"2026-10-01T08:00:00.000Z" },
+      { id:"N1", title:"Monthly access active", body:"December 2026 subscription paid (£200) · Project offers and payouts unlocked.", unread:false, at:"2026-12-14T09:26:00.000Z" },
       { id:"N2", title:"New enterprise projects", body:"NovaERP and Atlas NeoBank are live on the marketplace.", unread:true, at:"2026-09-28T10:05:00.000Z" },
       { id:"N3", title:"TireFaster funds available", body:"$9,200.00 ready to withdraw.", unread:false, at:"2026-09-29T16:35:00.000Z" },
       { id:"N4", title:"Team invite pending", body:"Guest Auditor has not accepted yet.", unread:false, at:"2026-09-15T09:00:00.000Z" }
