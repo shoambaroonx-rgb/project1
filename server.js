@@ -69,15 +69,25 @@ async function getAllowedUser(req) {
   return hasVerifiedAllowedEmail ? user : null;
 }
 
+function logAuthResult(route, req, allowed) {
+  if (process.env.NODE_ENV !== "production") {
+    console.info(
+      `[auth-debug] ${route}: session=${Boolean(getAuth(req).userId)} allowed=${allowed}`,
+    );
+  }
+}
+
 app.get("/auth/status", async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) {
+    logAuthResult("status", req, false);
     res.json({ authenticated: false, allowed: false });
     return;
   }
 
   try {
     const user = await getAllowedUser(req);
+    logAuthResult("status", req, Boolean(user));
     res.json({ authenticated: true, allowed: Boolean(user) });
   } catch (error) {
     console.error("Unable to verify the signed-in account with Clerk.");
@@ -96,10 +106,13 @@ app.get("/auth-client.js", (_req, res) => {
 app.get("/auth/complete", async (req, res) => {
   try {
     if (!getAuth(req).userId) {
+      logAuthResult("complete", req, false);
       res.redirect("/login.html");
       return;
     }
-    if (await getAllowedUser(req)) {
+    const user = await getAllowedUser(req);
+    logAuthResult("complete", req, Boolean(user));
+    if (user) {
       res.redirect("/index.html");
       return;
     }
