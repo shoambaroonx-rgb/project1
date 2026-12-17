@@ -574,6 +574,7 @@ app.get("/:file", requireAllowedUser, (req, res, next) => {
     next();
     return;
   }
+  res.set("Cache-Control", "no-store");
   res.sendFile(path.join(root, filename));
 });
 

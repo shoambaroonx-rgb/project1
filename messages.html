@@ -190,7 +190,10 @@ body{display:flex;flex-direction:column}
   <!-- Left: Clients & Search -->
   <aside class="pane threads-pane">
     <div class="threads-head">
-      <h2>Client Messages <span style="font-size:12px;color:#6b7280;font-weight:600" id="threadCount">0</span></h2>
+      <h2>
+        <span>Client Messages <span style="font-size:12px;color:#6b7280;font-weight:600" id="threadCount">0</span></span>
+        <button type="button" class="btn danger" id="clearAllChatsBtn" style="height:26px;padding:0 9px;font-size:11px">Clear all</button>
+      </h2>
       <div class="search-box">
         <span class="ico">🔍</span>
         <input id="clientSearch" placeholder="Search clients, projects, messages…" autocomplete="off">
@@ -334,9 +337,9 @@ body{display:flex;flex-direction:column}
   </div>
 </div>
 
-<script src="wallet.js"></script>
-<script src="platform.js"></script>
-<script src="messaging.js"></script>
+<script src="wallet.js?v=4"></script>
+<script src="platform.js?v=4"></script>
+<script src="messaging.js?v=4"></script>
 <script>
 let activeFilter = "all";
 let activeThreadId = null;
@@ -673,6 +676,15 @@ document.getElementById("archiveChatBtn").onclick = () => {
   DA_MESSAGES.archiveThread(activeThreadId, nextArchived);
   const nextVisible = filteredThreads();
   activeThreadId = nextVisible[0]?.id || null;
+  renderThreads();
+  renderActiveThread();
+};
+
+document.getElementById("clearAllChatsBtn").onclick = () => {
+  if(!DA_MESSAGES.getThreads().length) return;
+  if(!confirm("Permanently clear all client chats?")) return;
+  DA_MESSAGES.clearAllThreads();
+  activeThreadId = null;
   renderThreads();
   renderActiveThread();
 };

@@ -1,6 +1,6 @@
 /* Shared Client Messaging & Project Bids Store */
 const DA_MESSAGES = {
-  THREADS_KEY: "da_client_threads_v3",
+  THREADS_KEY: "da_client_threads_v4",
   BIDS_KEY: "da_project_bids_v1",
 
   CONTACT_BY_PROJECT: {
@@ -15,199 +15,25 @@ const DA_MESSAGES = {
   },
 
   defaultThreads(){
-    const now = Date.now();
-    const min = 60 * 1000;
-    const hr = 60 * min;
-    return [
-      {
-        id: "atlasbank",
-        projectId: "atlasbank",
-        projectTitle: "Atlas NeoBank Onboarding & KYC Module",
-        budget: "$19,500 USD · Negotiable",
-        tier: "Enterprise",
-        clientName: "Marcus Vance",
-        clientRole: "VP Engineering",
-        company: "Atlas Digital Bank",
-        initials: "MV",
-        color: "#4f46e5",
-        location: "London, UK",
-        online: true,
-        unread: 2,
-        status: "Shortlisted",
-        messages: [
-          {
-            id: "m-ab-1",
-            sender: "client",
-            type: "text",
-            text: "Hi Ahmed, we reviewed DevArion's partner profile on Flovoo. Your Go + PostgreSQL + Kafka fintech background fits our Q1 neo-bank pilot closely.",
-            at: now - 5 * hr
-          },
-          {
-            id: "m-ab-2",
-            sender: "me",
-            type: "text",
-            text: "Thanks Marcus! We have delivered double-entry ledger APIs and KYC webhook pipelines before. Happy to share a milestone breakdown.",
-            at: now - 4.2 * hr
-          },
-          {
-            id: "m-ab-3",
-            sender: "client",
-            type: "text",
-            text: "Great — could you share your formal bid proposal with milestone splits? Also let us know if you can do a quick architecture walkthrough this week.",
-            at: now - 26 * min
-          },
-          {
-            id: "m-ab-4",
-            sender: "client",
-            type: "text",
-            text: "We are looking to finalize our delivery partner before Friday.",
-            at: now - 14 * min
-          }
-        ]
-      },
-      {
-        id: "greengrid",
-        projectId: "greengrid",
-        projectTitle: "GreenGrid Partner Billing Portal",
-        budget: "£16,800 GBP · Negotiable",
-        tier: "Enterprise",
-        clientName: "Claire Holloway",
-        clientRole: "Head of Digital Products",
-        company: "GreenGrid Energy",
-        initials: "CH",
-        color: "#059669",
-        location: "Manchester, UK",
-        online: true,
-        unread: 1,
-        status: "In discussion",
-        messages: [
-          {
-            id: "m-gg-1",
-            sender: "client",
-            type: "text",
-            text: "Hello Ahmed, thanks for expressing interest in the GreenGrid Partner Billing Portal. Do you have UK SME billing / meter-data portal experience?",
-            at: now - 18 * hr
-          },
-          {
-            id: "m-gg-2",
-            sender: "me",
-            type: "text",
-            text: "Hi Claire — yes, we have built multi-tenant UK B2B billing dashboards with automated VAT invoice PDFs and usage analytics.",
-            at: now - 16 * hr
-          },
-          {
-            id: "m-gg-3",
-            sender: "client",
-            type: "text",
-            text: "Perfect. Can you schedule a 30-minute scoping call with our product lead tomorrow afternoon (UK time)?",
-            at: now - 52 * min
-          }
-        ]
-      },
-      {
-        id: "vaultpay",
-        projectId: "vaultpay",
-        projectTitle: "VaultPay Reconciliation Console",
-        budget: "$19,800 USD · Negotiable",
-        tier: "Enterprise",
-        clientName: "David Chen",
-        clientRole: "Director of Payments",
-        company: "VaultPay",
-        initials: "DC",
-        color: "#7c3aed",
-        location: "New York, US",
-        online: true,
-        unread: 0,
-        status: "Meeting scheduled",
-        messages: [
-          {
-            id: "m-vp-1",
-            sender: "client",
-            type: "text",
-            text: "Hey Ahmed, we're narrowing down partners for the VaultPay PSP reconciliation console. Stripe webhook idempotency and dispute queue UX are top priorities.",
-            at: now - 28 * hr
-          },
-          {
-            id: "m-vp-2",
-            sender: "me",
-            type: "meeting",
-            meeting: {
-              id: "MTG-8491",
-              title: "VaultPay Reconciliation Architecture Call",
-              date: "2026-12-19",
-              time: "15:00",
-              duration: "30 min",
-              timezone: "GMT / UK",
-              platform: "Google Meet",
-              link: "https://meet.google.com/flv-vp84-kqw",
-              agenda: "Review Stripe webhook ledger flow, dispute queue states, and 3-milestone timeline.",
-              status: "Confirmed"
-            },
-            at: now - 22 * hr
-          },
-          {
-            id: "m-vp-3",
-            sender: "client",
-            type: "text",
-            text: "Invite accepted! Looking forward to speaking on the call.",
-            at: now - 20 * hr
-          }
-        ]
-      },
-      {
-        id: "medsync",
-        projectId: "medsync",
-        projectTitle: "MedSync Clinic Patient Portal",
-        budget: "£11,500 GBP · Negotiable",
-        tier: "Growth",
-        clientName: "Dr. Hannah Brooks",
-        clientRole: "Clinical Systems Lead",
-        company: "Northbridge Clinics",
-        initials: "HB",
-        color: "#0f766e",
-        location: "Edinburgh, UK",
-        online: true,
-        unread: 0,
-        status: "Open",
-        messages: [
-          {
-            id: "m-ms-1",
-            sender: "client",
-            type: "text",
-            text: "Hi there — we're comparing proposals for our 8-week patient portal build. Would love to see your proposed delivery milestones.",
-            at: now - 42 * hr
-          }
-        ]
-      },
-      {
-        id: "tradeboard",
-        projectId: "tradeboard",
-        projectTitle: "TradeBoard B2B RFQ Board",
-        budget: "$17,900 USD · Negotiable",
-        tier: "Enterprise",
-        clientName: "Tariq Al-Mansoor",
-        clientRole: "Managing Director",
-        company: "TradeBoard ME",
-        initials: "TA",
-        color: "#1d4ed8",
-        location: "Dubai, UAE",
-        online: false,
-        unread: 0,
-        status: "Open",
-        messages: [
-          {
-            id: "m-tb-1",
-            sender: "client",
-            type: "text",
-            text: "Salam Ahmed, we need an experienced Next.js & PostgreSQL team for our B2B RFQ quote-comparison portal. Are you available to start this month?",
-            at: now - 54 * hr
-          }
-        ]
-      }
-    ];
+    return [];
+  },
+
+  purgeLegacyThreads(){
+    try{
+      localStorage.removeItem("da_client_threads_v1");
+      localStorage.removeItem("da_client_threads_v2");
+      localStorage.removeItem("da_client_threads_v3");
+    }catch(_){}
+  },
+
+  clearAllThreads(){
+    this.purgeLegacyThreads();
+    this.saveThreads([]);
+    return [];
   },
 
   getThreads(){
+    this.purgeLegacyThreads();
     try{
       const raw = localStorage.getItem(this.THREADS_KEY);
       if(raw !== null){
@@ -215,9 +41,8 @@ const DA_MESSAGES = {
         if(Array.isArray(parsed)) return parsed;
       }
     }catch(_){}
-    const empty = [];
-    this.saveThreads(empty);
-    return empty;
+    this.saveThreads([]);
+    return [];
   },
 
   saveThreads(threads){
