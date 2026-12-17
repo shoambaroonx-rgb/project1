@@ -352,34 +352,62 @@ const DA_WALLET = {
     return this.payoutEtaLabel();
   },
 
-  /* Monthly project credits */
+  /* Monthly project credits — auto-locks on the 2nd of every month */
   CREDITS_KEY: "da_month_credits",
   PROJECTS_KEY: "da_project_decisions",
   CREDIT_PRICE: 200,
   CREDIT_CURRENCY: "GBP",
   CREDITS_PER_PACK: 5,
+  LOCK_DAY_OF_MONTH: 2,
+  INITIAL_PAID_CYCLE: "2026-12",
+  INITIAL_PAID_AT: "2026-12-14T09:26:00.000Z",
 
-  monthKey(){
-    const d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+  monthKey(date){
+    const d = date ? new Date(date) : new Date();
+    let year = d.getFullYear();
+    let month = d.getMonth(); // 0-indexed
+    /* Before the 2nd of the month, the previous month's billing cycle is still active */
+    if(d.getDate() < this.LOCK_DAY_OF_MONTH){
+      month -= 1;
+      if(month < 0){
+        month = 11;
+        year -= 1;
+      }
+    }
+    return year + "-" + String(month + 1).padStart(2, "0");
   },
 
-  getCreditsState(){
+  nextLockDate(date){
+    const d = date ? new Date(date) : new Date();
+    if(d.getDate() >= this.LOCK_DAY_OF_MONTH){
+      return new Date(d.getFullYear(), d.getMonth() + 1, this.LOCK_DAY_OF_MONTH);
+    }
+    return new Date(d.getFullYear(), d.getMonth(), this.LOCK_DAY_OF_MONTH);
+  },
+
+  getCreditsState(date){
     const state = this.read(this.CREDITS_KEY, null);
-    const month = this.monthKey();
-    if(!state || state.month !== month || state.purchasedAt == null){
+    const cycle = this.monthKey(date);
+    if(state && state.month === cycle && state.purchasedAt != null){
+      if(state.payoutUsed == null) state.payoutUsed = false;
+      return state;
+    }
+    /* December 2026 cycle is already paid (14 Dec 2026) and stays unlocked until 2 Jan 2027 */
+    if(cycle === this.INITIAL_PAID_CYCLE){
       const unlocked = {
-        month,
+        month: cycle,
         credits: this.CREDITS_PER_PACK,
-        purchasedAt: new Date("2026-12-14T09:26:00.000Z").getTime(),
+        purchasedAt: new Date(this.INITIAL_PAID_AT).getTime(),
         payoutUsed: false
       };
       this.saveCreditsState(unlocked);
       this.setWithdrawLocked(false);
       return unlocked;
     }
-    if(state.payoutUsed == null) state.payoutUsed = false;
-    return state;
+    /* On the 2nd of every subsequent month, access automatically locks until paid */
+    const locked = { month: cycle, credits: 0, purchasedAt: null, payoutUsed: false };
+    this.setWithdrawLocked(true);
+    return locked;
   },
 
   saveCreditsState(state){
