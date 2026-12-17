@@ -1,6 +1,6 @@
 /* Shared Client Messaging & Project Bids Store */
 const DA_MESSAGES = {
-  THREADS_KEY: "da_client_threads_v2",
+  THREADS_KEY: "da_client_threads_v3",
   BIDS_KEY: "da_project_bids_v1",
 
   CONTACT_BY_PROJECT: {
@@ -210,14 +210,14 @@ const DA_MESSAGES = {
   getThreads(){
     try{
       const raw = localStorage.getItem(this.THREADS_KEY);
-      if(raw){
+      if(raw !== null){
         const parsed = JSON.parse(raw);
-        if(Array.isArray(parsed) && parsed.length) return parsed;
+        if(Array.isArray(parsed)) return parsed;
       }
     }catch(_){}
-    const seeded = this.defaultThreads();
-    this.saveThreads(seeded);
-    return seeded;
+    const empty = [];
+    this.saveThreads(empty);
+    return empty;
   },
 
   saveThreads(threads){
@@ -286,15 +286,7 @@ const DA_MESSAGES = {
       online: contact.online,
       unread: 0,
       status: "Open",
-      messages: [
-        {
-          id: "m-init-" + Date.now(),
-          sender: "client",
-          type: "text",
-          text: `Hi Ahmed, thanks for viewing ${project.title}. Feel free to send your proposal, voice note, or schedule a discovery call right here.`,
-          at: Date.now() - 5 * 60 * 1000
-        }
-      ]
+      messages: []
     };
     threads.unshift(existing);
     this.saveThreads(threads);

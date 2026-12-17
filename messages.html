@@ -581,12 +581,31 @@ function renderMessageHtml(m){
 function renderActiveThread(){
   const visible = filteredThreads();
   const all = DA_MESSAGES.getThreads();
-  const thread = all.find(t => t.id === activeThreadId) || visible[0] || all[0];
+  const thread = all.find(t => t.id === activeThreadId) || visible[0] || null;
   if(!thread){
     activeThreadId = null;
+    document.getElementById("activeAv").textContent = "FL";
+    document.getElementById("activeAv").style.background = "#4f46e5";
+    document.getElementById("activeDot").className = "dot";
     document.getElementById("activeName").textContent = "No active conversation";
-    document.getElementById("activeSub").textContent = "Select a client or place a bid on a project";
-    document.getElementById("stream").innerHTML = `<div style="margin:auto;text-align:center;color:#6b7280;font-size:14px">No conversations in this view.</div>`;
+    document.getElementById("activeSub").textContent = "Your client inbox is clear";
+    document.getElementById("stream").innerHTML = `
+      <div style="margin:auto;text-align:center;max-width:360px;padding:24px">
+        <div style="font-size:28px;margin-bottom:8px">💬</div>
+        <strong style="display:block;font-size:15px;margin-bottom:6px">No client chats yet</strong>
+        <p style="margin:0 0 14px;font-size:13px;color:#6b7280;line-height:1.5">Your inbox is empty. Open Projects to place a bid or start a conversation with a company.</p>
+        <a class="btn primary" href="projects.html">Browse Projects →</a>
+      </div>
+    `;
+    document.getElementById("infoName").textContent = "—";
+    document.getElementById("infoRole").textContent = "—";
+    document.getElementById("infoCompany").textContent = "—";
+    document.getElementById("infoLocation").textContent = "—";
+    document.getElementById("infoStatus").textContent = "—";
+    document.getElementById("infoProject").textContent = "—";
+    document.getElementById("infoBudget").textContent = "—";
+    document.getElementById("infoTier").textContent = "—";
+    document.getElementById("infoMeetings").innerHTML = `<span style="font-size:12.5px;color:#6b7280">No meetings scheduled yet.</span>`;
     return;
   }
   activeThreadId = thread.id;
