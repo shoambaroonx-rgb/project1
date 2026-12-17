@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "build": "esbuild src/auth-client.js --bundle --format=esm --outfile=public/auth-client.js",
-    "start": "npm run build && node server.js",
+    "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

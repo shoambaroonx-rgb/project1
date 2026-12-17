@@ -1,7 +1,8 @@
 # Running this project on Replit
 
 This is a multi-page HTML and JavaScript demo served by the Express server.
-The `Start application` workflow runs `npm start` on port 5000. Open the preview
+The `Start application` workflow builds the sign-in client and runs `npm start`
+on port 5000. Open the preview
 and sign in before accessing dashboard pages.
 
 Sign-in uses Replit-managed Clerk. The server only grants dashboard access to
