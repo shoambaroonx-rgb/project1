@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Messages — Flovoo Partner Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;
+  --accent:#4f46e5;--accent2:#4338ca;--green:#059669;--red:#dc2626
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+body{display:flex;flex-direction:column}
+.topbar{height:64px;flex:0 0 64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;z-index:20}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:20px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.btn{height:36px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink);font-family:inherit}
+.btn:hover{background:#f9fafb}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2)}
+
+.workspace{
+  flex:1;min-height:0;max-width:1440px;width:100%;margin:0 auto;padding:16px 20px 20px;
+  display:grid;grid-template-columns:320px 1fr 290px;gap:14px
+}
+@media(max-width:1120px){.workspace{grid-template-columns:280px 1fr}.info-pane{display:none}}
+@media(max-width:780px){.workspace{grid-template-columns:1fr;padding:10px}.threads-pane{max-height:240px}}
+
+.pane{background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.threads-head{padding:14px;border-bottom:1px solid var(--line)}
+.threads-head h2{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.search-box{position:relative}
+.search-box input{
+  width:100%;height:38px;border:1px solid #d1d5db;border-radius:9px;padding:0 12px 0 34px;font-size:13.5px;font-family:inherit;background:#f9fafb
+}
+.search-box input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.search-box .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:#9ca3af;pointer-events:none}
+.filter-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.f-chip{
+  border:1px solid var(--line);background:#fff;color:#4b5563;border-radius:999px;padding:4px 10px;
+  font-size:11.5px;font-weight:650;cursor:pointer;font-family:inherit
+}
+.f-chip.on{background:#eef2ff;border-color:#c7d2fe;color:var(--accent)}
+.thread-list{flex:1;overflow:auto;padding:8px}
+.thread-item{
+  display:flex;gap:11px;padding:11px;border-radius:10px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;transition:background .12s
+}
+.thread-item:hover{background:#f8fafc}
+.thread-item.on{background:#eef2ff;border-color:#c7d2fe}
+.av-wrap{position:relative;flex:0 0 auto}
+.av{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13.5px}
+.dot{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:#9ca3af}
+.dot.online{background:#10b981}
+.t-body{flex:1;min-width:0}
+.t-top{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.t-name{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-time{font-size:11px;color:#9ca3af;flex:0 0 auto}
+.t-proj{font-size:11.5px;color:#4f46e5;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.t-prev{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;display:flex;justify-content:space-between;gap:6px}
+.unread-badge{background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;flex:0 0 auto}
+
+.chat-head{
+  padding:13px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff
+}
+.chat-head-left{display:flex;align-items:center;gap:12px;min-width:0}
+.chat-head-left strong{display:block;font-size:15px}
+.chat-head-left span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.stream{
+  flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%)
+}
+.msg{max-width:78%;padding:11px 14px;border-radius:13px;font-size:13.5px;line-height:1.55;white-space:pre-line;word-wrap:break-word}
+.msg.client{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.msg.me{align-self:flex-end;background:linear-gradient(95deg,#4f46e5 0%,#6366f1 100%);color:#fff;border:1px solid #4f46e5}
+.msg .meta{display:block;font-size:10px;margin-top:6px;opacity:.72;font-family:"IBM Plex Mono",monospace}
+
+.voice-card{display:flex;align-items:center;gap:10px;min-width:230px}
+.play-btn{
+  width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.22);color:inherit;
+  display:grid;place-items:center;cursor:pointer;font-size:13px;font-weight:800;flex:0 0 auto
+}
+.msg.client .play-btn{background:#eef2ff;color:#4f46e5}
+.wave{flex:1;display:flex;align-items:center;gap:2.5px;height:24px}
+.wave span{flex:1;border-radius:2px;background:currentColor;opacity:.65}
+.voice-dur{font-size:11px;font-family:"IBM Plex Mono",monospace;opacity:.85}
+
+.meeting-card{
+  background:#fff;color:var(--ink);border:1px solid #c7d2fe;border-radius:12px;padding:13px 14px;min-width:280px;max-width:380px
+}
+.msg.me .meeting-card{color:var(--ink)}
+.meeting-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.meeting-tag{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.meeting-title{font-weight:700;font-size:14px;margin:0 0 6px}
+.meeting-meta{font-size:12.5px;color:#4b5563;line-height:1.5}
+.meeting-actions{display:flex;gap:8px;margin-top:10px}
+.meeting-actions a,.meeting-actions button{flex:1;height:32px;font-size:12px}
+
+.proposal-card{
+  background:#fff;color:var(--ink);border:1px solid #c7d2fe;border-radius:12px;padding:14px;min-width:290px;max-width:420px
+}
+.proposal-card h4{margin:0 0 4px;font-size:14px}
+.proposal-card .p-amt{font-size:20px;font-weight:800;color:#4f46e5;margin:6px 0}
+.proposal-card .p-meta{font-size:12px;color:#6b7280;margin-bottom:8px}
+.proposal-card .p-pitch{font-size:12.5px;color:#374151;line-height:1.5;border-top:1px solid #f3f4f6;padding-top:8px;white-space:pre-line}
+
+.file-bubble{display:flex;align-items:center;gap:10px}
+.file-ico{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:16px}
+.msg.client .file-ico{background:#eef2ff}
+
+.typing-bar{padding:6px 18px;font-size:12px;color:#4f46e5;display:none;align-items:center;gap:6px;background:#fff}
+.typing-bar.show{display:flex}
+
+.rec-bar{
+  display:none;padding:10px 16px;background:#fef2f2;border-top:1px solid #fecaca;
+  align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#991b1b
+}
+.rec-bar.show{display:flex}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:#dc2626;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+.composer{
+  padding:12px 14px;border-top:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:8px
+}
+.icon-btn{
+  width:38px;height:38px;border-radius:9px;border:1px solid #d1d5db;background:#fff;color:#374151;
+  display:grid;place-items:center;cursor:pointer;font-size:16px;flex:0 0 auto
+}
+.icon-btn:hover{border-color:#a5b4fc;background:#eef2ff;color:var(--accent)}
+.icon-btn.recording{background:#fee2e2;border-color:#fca5a5;color:#dc2626}
+.composer input[type="text"]{
+  flex:1;height:40px;border:1px solid #d1d5db;border-radius:10px;padding:0 13px;font-size:14px;font-family:inherit
+}
+.composer input[type="text"]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+
+.info-pane{padding:18px;overflow:auto}
+.info-section{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #f3f4f6}
+.info-section:last-child{border-bottom:none;margin-bottom:0}
+.info-section h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:4px 0}
+.kv span{color:var(--muted)}
+.mini-mtg{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12.5px;margin-bottom:8px}
+
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-bg.show{display:flex}
+.modal{width:min(460px,100%);background:#fff;border-radius:14px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 6px;font-size:18px}
+.modal p{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-field{margin-bottom:10px}
+.m-field.full{grid-column:1/-1}
+.m-field label{display:block;font-size:12px;font-weight:650;margin-bottom:5px;color:#374151}
+.m-field input,.m-field select,.m-field textarea{
+  width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:inherit
+}
+.m-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="projects.html">Projects</a>
+    <a class="on" href="messages.html">Messages</a>
+    <a href="earnings.html">Earnings</a>
+    <a href="withdraw.html">Payouts</a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="btn" href="projects.html">Browse Projects</a>
+</header>
+
+<div class="workspace">
+  <!-- Left: Clients & Search -->
+  <aside class="pane threads-pane">
+    <div class="threads-head">
+      <h2>Client Messages <span style="font-size:12px;color:#6b7280;font-weight:600" id="threadCount">0</span></h2>
+      <div class="search-box">
+        <span class="ico">🔍</span>
+        <input id="clientSearch" placeholder="Search clients, projects, messages…" autocomplete="off">
+      </div>
+      <div class="filter-row" id="filterRow">
+        <button type="button" class="f-chip on" data-filter="all">All</button>
+        <button type="button" class="f-chip" data-filter="unread">Unread</button>
+        <button type="button" class="f-chip" data-filter="bids">Bids</button>
+        <button type="button" class="f-chip" data-filter="meetings">Meetings</button>
+      </div>
+    </div>
+    <div class="thread-list" id="threadList"></div>
+  </aside>
+
+  <!-- Center: Active Conversation -->
+  <main class="pane">
+    <div class="chat-head">
+      <div class="chat-head-left">
+        <div class="av-wrap">
+          <div class="av" id="activeAv">CL</div>
+          <span class="dot" id="activeDot"></span>
+        </div>
+        <div style="min-width:0">
+          <strong id="activeName">Select a client</strong>
+          <span id="activeSub">—</span>
+        </div>
+      </div>
+      <div class="chat-head-actions">
+        <button type="button" class="btn" id="openMeetingBtn">📅 Schedule Meeting</button>
+        <a class="btn" id="openBidBtn" href="projects.html">📄 View Bid</a>
+      </div>
+    </div>
+
+    <div class="stream" id="stream"></div>
+
+    <div class="typing-bar" id="typingBar">
+      <strong id="typingName">Client</strong> is typing…
+    </div>
+
+    <div class="rec-bar" id="recBar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="rec-dot"></span>
+        <strong>Recording voice note…</strong>
+        <span class="mono" id="recTimer">00:00</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn" id="cancelRecBtn" style="height:30px;font-size:12px">Cancel</button>
+        <button type="button" class="btn primary" id="sendRecBtn" style="height:30px;font-size:12px">Send Voice</button>
+      </div>
+    </div>
+
+    <form class="composer" id="msgForm">
+      <label class="icon-btn" title="Attach file">
+        📎
+        <input type="file" id="chatFileInput" style="display:none">
+      </label>
+      <button type="button" class="icon-btn" id="voiceBtn" title="Record voice message">🎙️</button>
+      <button type="button" class="icon-btn" id="mtgQuickBtn" title="Schedule meeting">📅</button>
+      <input type="text" id="msgInput" placeholder="Write a message to the client…" autocomplete="off">
+      <button type="submit" class="btn primary">Send</button>
+    </form>
+  </main>
+
+  <!-- Right: Client & Deal Context -->
+  <aside class="pane info-pane" id="infoPane">
+    <div class="info-section">
+      <h4>Client profile</h4>
+      <strong style="display:block;font-size:15px" id="infoName">—</strong>
+      <div style="font-size:12.5px;color:#6b7280;margin-top:2px" id="infoRole">—</div>
+      <div style="margin-top:10px">
+        <div class="kv"><span>Company</span><strong id="infoCompany">—</strong></div>
+        <div class="kv"><span>Location</span><strong id="infoLocation">—</strong></div>
+        <div class="kv"><span>Status</span><strong id="infoStatus">—</strong></div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h4>Project offer</h4>
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:6px" id="infoProject">—</div>
+      <div class="kv"><span>Budget</span><strong id="infoBudget">—</strong></div>
+      <div class="kv"><span>Tier</span><strong id="infoTier">—</strong></div>
+      <a class="btn primary" style="width:100%;margin-top:10px" id="infoBidCta" href="projects.html">Place / View Bid</a>
+    </div>
+
+    <div class="info-section">
+      <h4>Scheduled meetings</h4>
+      <div id="infoMeetings"><span style="font-size:12.5px;color:#6b7280">No meetings scheduled yet.</span></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Schedule Meeting Modal -->
+<div class="modal-bg" id="meetingModal">
+  <div class="modal">
+    <h3>Schedule Client Meeting</h3>
+    <p id="meetingModalSub">Send a confirmed video call invite directly inside the client conversation.</p>
+    <form id="meetingForm">
+      <div class="m-grid">
+        <div class="m-field full">
+          <label for="mtgTitle">Meeting title</label>
+          <input id="mtgTitle" required placeholder="e.g. Technical Scoping &amp; Milestone Review">
+        </div>
+        <div class="m-field">
+          <label for="mtgDate">Date</label>
+          <input id="mtgDate" type="date" required>
+        </div>
+        <div class="m-field">
+          <label for="mtgTime">Time</label>
+          <input id="mtgTime" type="time" value="15:00" required>
+        </div>
+        <div class="m-field">
+          <label for="mtgDuration">Duration</label>
+          <select id="mtgDuration">
+            <option value="15 min">15 min</option>
+            <option value="30 min" selected>30 min</option>
+            <option value="45 min">45 min</option>
+            <option value="60 min">60 min</option>
+          </select>
+        </div>
+        <div class="m-field">
+          <label for="mtgPlatform">Platform</label>
+          <select id="mtgPlatform">
+            <option value="Google Meet">Google Meet</option>
+            <option value="Zoom Video">Zoom Video</option>
+            <option value="Flovoo Call">Flovoo Call</option>
+          </select>
+        </div>
+        <div class="m-field full">
+          <label for="mtgAgenda">Agenda / notes</label>
+          <textarea id="mtgAgenda" rows="2" placeholder="Topics to cover on this call…"></textarea>
+        </div>
+      </div>
+      <div class="m-actions">
+        <button type="button" class="btn" id="closeMeetingModal">Cancel</button>
+        <button type="submit" class="btn primary">Send Meeting Invite</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="wallet.js"></script>
+<script src="platform.js"></script>
+<script src="messaging.js"></script>
+<script>
+let activeFilter = "all";
+let activeThreadId = null;
+let mediaRecorder = null;
+let recChunks = [];
+let recSeconds = 0;
+let recInterval = null;
+let recStream = null;
+let playingAudio = null;
+
+const params = new URLSearchParams(location.search);
+const requestedThread = params.get("thread");
+if(requestedThread){
+  const proj = DA_PLATFORM.projects().find(p => p.id === requestedThread);
+  if(proj) DA_MESSAGES.ensureThreadForProject(proj);
+}
+
+function fmtShortTime(ts){
+  const d = new Date(ts);
+  const diff = Date.now() - d.getTime();
+  if(diff < 24 * 60 * 60 * 1000){
+    return d.toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
+  }
+  return d.toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+}
+
+function previewText(m){
+  if(!m) return "No messages yet";
+  if(m.type === "voice") return `🎙️ Voice message (${m.duration || "0:05"})`;
+  if(m.type === "meeting") return `📅 Meeting: ${m.meeting?.title || "Call scheduled"}`;
+  if(m.type === "proposal") return `📄 Proposal sent · ${m.proposal?.amountDisplay || ""}`;
+  if(m.type === "file") return `📎 ${m.file?.name || "Attachment"}`;
+  return m.text || "";
+}
+
+function filteredThreads(){
+  const q = (document.getElementById("clientSearch").value || "").trim().toLowerCase();
+  let threads = DA_MESSAGES.getThreads();
+  if(activeFilter === "unread") threads = threads.filter(t => (t.unread || 0) > 0);
+  if(activeFilter === "bids") threads = threads.filter(t => t.messages.some(m => m.type === "proposal") || t.status === "Bid submitted");
+  if(activeFilter === "meetings") threads = threads.filter(t => t.messages.some(m => m.type === "meeting"));
+  if(q){
+    threads = threads.filter(t => {
+      const hay = [
+        t.clientName, t.company, t.projectTitle, t.status,
+        ...t.messages.map(m => m.text || m.meeting?.title || m.proposal?.coverLetter || "")
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  return threads;
+}
+
+function renderThreads(){
+  const list = filteredThreads();
+  document.getElementById("threadCount").textContent = String(list.length);
+  if(!activeThreadId && list.length){
+    activeThreadId = (requestedThread && list.some(t => t.id === requestedThread)) ? requestedThread : list[0].id;
+  }
+  const el = document.getElementById("threadList");
+  if(!list.length){
+    el.innerHTML = `<div style="padding:24px 12px;text-align:center;color:#6b7280;font-size:13px">No matching client conversations.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(t => {
+    const last = t.messages[t.messages.length - 1];
+    return `
+      <div class="thread-item ${t.id === activeThreadId ? "on" : ""}" data-tid="${t.id}">
+        <div class="av-wrap">
+          <div class="av" style="background:${t.color}">${t.initials}</div>
+          <span class="dot ${t.online ? "online" : ""}"></span>
+        </div>
+        <div class="t-body">
+          <div class="t-top">
+            <span class="t-name">${t.clientName}</span>
+            <span class="t-time">${last ? fmtShortTime(last.at) : ""}</span>
+          </div>
+          <div class="t-proj">${t.company} · ${t.projectTitle}</div>
+          <div class="t-prev">
+            <span style="overflow:hidden;text-overflow:ellipsis">${previewText(last)}</span>
+            ${t.unread ? `<span class="unread-badge">${t.unread}</span>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  el.querySelectorAll("[data-tid]").forEach(item => {
+    item.onclick = () => selectThread(item.dataset.tid);
+  });
+}
+
+function escapeHtml(str){
+  return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function downloadIcs(mtg){
+  const dt = (mtg.date || "2026-12-20").replace(/-/g, "");
+  const tm = (mtg.time || "15:00").replace(/:/g, "") + "00";
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Flovoo Partner Portal//EN",
+    "BEGIN:VEVENT",
+    `UID:${mtg.id}@flovoo.partner`,
+    `DTSTART:${dt}T${tm}Z`,
+    `SUMMARY:${mtg.title}`,
+    `DESCRIPTION:${(mtg.agenda || "").replace(/\n/g, " ")} (${mtg.platform}: ${mtg.link})`,
+    `LOCATION:${mtg.link}`,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${mtg.id || "flovoo-meeting"}.ics`;
+  a.click();
+}
+
+function playVoiceMessage(btn, audioUrl, durSec){
+  if(playingAudio){
+    playingAudio.pause();
+    playingAudio = null;
+  }
+  if(audioUrl){
+    const audio = new Audio(audioUrl);
+    playingAudio = audio;
+    btn.textContent = "❚❚";
+    audio.onended = () => { btn.textContent = "▶"; playingAudio = null; };
+    audio.play().catch(() => { btn.textContent = "▶"; });
+    return;
+  }
+  // Synthesized short audio feedback fallback when microphone wasn't available
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(440, ctx.currentTime);
+    gain.gain.setValueAtTime(0.03, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    btn.textContent = "❚❚";
+    osc.start();
+    osc.stop(ctx.currentTime + 0.6);
+    setTimeout(() => { btn.textContent = "▶"; }, Math.min(2500, (durSec || 3) * 400));
+  }catch(_){
+    btn.textContent = "▶";
+  }
+}
+
+function renderMessageHtml(m){
+  const timeStr = new Date(m.at).toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
+  const meta = `<span class="meta">${m.sender === "me" ? "You · " + timeStr + " ✓✓" : timeStr}</span>`;
+
+  if(m.type === "voice"){
+    const bars = [8,14,19,12,22,16,10,20,15,11,18,13,9,17,12,8]
+      .map(h => `<span style="height:${h}px"></span>`).join("");
+    return `
+      <div class="msg ${m.sender}">
+        <div class="voice-card">
+          <button type="button" class="play-btn" data-play="${m.id}">▶</button>
+          <div class="wave">${bars}</div>
+          <span class="voice-dur">${escapeHtml(m.duration || "0:04")}</span>
+        </div>
+        ${meta}
+      </div>
+    `;
+  }
+
+  if(m.type === "meeting" && m.meeting){
+    const mt = m.meeting;
+    return `
+      <div class="msg ${m.sender}" style="padding:8px">
+        <div class="meeting-card">
+          <div class="meeting-head">
+            <span style="font-size:11.5px;font-weight:700;color:#4f46e5">📅 SCHEDULED MEETING</span>
+            <span class="meeting-tag">${escapeHtml(mt.status || "Confirmed")}</span>
+          </div>
+          <div class="meeting-title">${escapeHtml(mt.title)}</div>
+          <div class="meeting-meta">
+            <div><strong>Date:</strong> ${escapeHtml(mt.date)} · ${escapeHtml(mt.time)} (${escapeHtml(mt.timezone || "UK")})</div>
+            <div><strong>Duration:</strong> ${escapeHtml(mt.duration)} · <strong>Platform:</strong> ${escapeHtml(mt.platform)}</div>
+            ${mt.agenda ? `<div style="margin-top:4px">${escapeHtml(mt.agenda)}</div>` : ""}
+          </div>
+          <div class="meeting-actions">
+            <a class="btn primary" href="${escapeHtml(mt.link)}" target="_blank" rel="noopener">Join Call</a>
+            <button type="button" class="btn" data-ics="${m.id}">Add to Calendar</button>
+          </div>
+        </div>
+        ${meta}
+      </div>
+    `;
+  }
+
+  if(m.type === "proposal" && m.proposal){
+    const p = m.proposal;
+    return `
+      <div class="msg ${m.sender}" style="padding:8px">
+        <div class="proposal-card">
+          <div style="font-size:11px;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:.05em">Partner Proposal Submitted</div>
+          <h4>${escapeHtml(p.projectTitle)}</h4>
+          <div class="p-amt">${escapeHtml(p.amountDisplay)}</div>
+          <div class="p-meta">Timeline: ${escapeHtml(p.timeline)} · Squad: ${escapeHtml(p.team || "Dedicated team")}</div>
+          <div class="p-pitch">${escapeHtml((p.coverLetter || "").slice(0, 260))}${(p.coverLetter || "").length > 260 ? "…" : ""}</div>
+        </div>
+        ${meta}
+      </div>
+    `;
+  }
+
+  if(m.type === "file" && m.file){
+    return `
+      <div class="msg ${m.sender}">
+        <div class="file-bubble">
+          <div class="file-ico">📎</div>
+          <div>
+            <strong style="display:block;font-size:13px">${escapeHtml(m.file.name)}</strong>
+            <span style="font-size:11.5px;opacity:.8">${escapeHtml(m.file.size || "Document")}</span>
+          </div>
+        </div>
+        ${meta}
+      </div>
+    `;
+  }
+
+  return `<div class="msg ${m.sender}">${escapeHtml(m.text)}${meta}</div>`;
+}
+
+function renderActiveThread(){
+  const threads = DA_MESSAGES.getThreads();
+  const thread = threads.find(t => t.id === activeThreadId) || threads[0];
+  if(!thread) return;
+  activeThreadId = thread.id;
+
+  document.getElementById("activeAv").textContent = thread.initials;
+  document.getElementById("activeAv").style.background = thread.color;
+  document.getElementById("activeDot").className = "dot " + (thread.online ? "online" : "");
+  document.getElementById("activeName").textContent = thread.clientName;
+  document.getElementById("activeSub").textContent = `${thread.company} · ${thread.projectTitle} · ${thread.online ? "Online now" : "Away"}`;
+
+  const bidUrl = `project-bid.html?id=${encodeURIComponent(thread.projectId)}`;
+  document.getElementById("openBidBtn").href = bidUrl;
+  document.getElementById("infoBidCta").href = bidUrl;
+  document.getElementById("infoName").textContent = thread.clientName;
+  document.getElementById("infoRole").textContent = thread.clientRole;
+  document.getElementById("infoCompany").textContent = thread.company;
+  document.getElementById("infoLocation").textContent = thread.location;
+  document.getElementById("infoStatus").textContent = thread.status;
+  document.getElementById("infoProject").textContent = thread.projectTitle;
+  document.getElementById("infoBudget").textContent = thread.budget;
+  document.getElementById("infoTier").textContent = thread.tier;
+
+  const meetings = thread.messages.filter(m => m.type === "meeting" && m.meeting).map(m => m.meeting);
+  document.getElementById("infoMeetings").innerHTML = meetings.length
+    ? meetings.map(mt => `
+        <div class="mini-mtg">
+          <strong>${escapeHtml(mt.title)}</strong>
+          <div style="color:#6b7280;margin-top:3px">${escapeHtml(mt.date)} · ${escapeHtml(mt.time)}</div>
+          <div style="color:#4f46e5;font-weight:600;margin-top:2px">${escapeHtml(mt.platform)} · ${escapeHtml(mt.duration)}</div>
+        </div>
+      `).join("")
+    : `<span style="font-size:12.5px;color:#6b7280">No meetings scheduled yet.</span>`;
+
+  const stream = document.getElementById("stream");
+  stream.innerHTML = thread.messages.map(renderMessageHtml).join("");
+  stream.scrollTop = stream.scrollHeight;
+
+  stream.querySelectorAll("[data-play]").forEach(btn => {
+    btn.onclick = () => {
+      const m = thread.messages.find(x => x.id === btn.dataset.play);
+      if(m) playVoiceMessage(btn, m.audioUrl, m.seconds);
+    };
+  });
+  stream.querySelectorAll("[data-ics]").forEach(btn => {
+    btn.onclick = () => {
+      const m = thread.messages.find(x => x.id === btn.dataset.ics);
+      if(m?.meeting) downloadIcs(m.meeting);
+    };
+  });
+}
+
+function selectThread(id){
+  activeThreadId = id;
+  DA_MESSAGES.markRead(id);
+  renderThreads();
+  renderActiveThread();
+}
+
+function triggerClientAutoReply(threadId, sentMsg){
+  const thread = DA_MESSAGES.getThreads().find(t => t.id === threadId);
+  if(!thread) return;
+  const bar = document.getElementById("typingBar");
+  document.getElementById("typingName").textContent = thread.clientName;
+  bar.classList.add("show");
+  setTimeout(() => {
+    bar.classList.remove("show");
+    const replyText = DA_MESSAGES.generateClientReply(thread, sentMsg);
+    DA_MESSAGES.addMessage(threadId, { sender: "client", type: "text", text: replyText });
+    renderThreads();
+    if(activeThreadId === threadId) renderActiveThread();
+  }, 1500);
+}
+
+// Text message send
+document.getElementById("msgForm").onsubmit = e => {
+  e.preventDefault();
+  if(!activeThreadId) return;
+  const input = document.getElementById("msgInput");
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = "";
+  const msg = DA_MESSAGES.addMessage(activeThreadId, { sender: "me", type: "text", text });
+  renderThreads();
+  renderActiveThread();
+  triggerClientAutoReply(activeThreadId, msg);
+};
+
+// File attachment send
+document.getElementById("chatFileInput").onchange = e => {
+  const f = e.target.files?.[0];
+  if(!f || !activeThreadId) return;
+  const size = Math.max(1, Math.round(f.size / 1024)) + " KB";
+  const msg = DA_MESSAGES.addMessage(activeThreadId, { sender: "me", type: "file", file: { name: f.name, size } });
+  e.target.value = "";
+  renderThreads();
+  renderActiveThread();
+  triggerClientAutoReply(activeThreadId, msg);
+};
+
+// Voice recording (real MediaRecorder with clean fallback)
+function stopRecordingCleanup(){
+  if(recInterval){ clearInterval(recInterval); recInterval = null; }
+  if(recStream){ recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+  document.getElementById("recBar").classList.remove("show");
+  document.getElementById("voiceBtn").classList.remove("recording");
+}
+
+function fmtDur(sec){
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+async function startVoiceRecording(){
+  if(!activeThreadId) return;
+  recSeconds = 0;
+  recChunks = [];
+  document.getElementById("recTimer").textContent = "00:00";
+  document.getElementById("recBar").classList.add("show");
+  document.getElementById("voiceBtn").classList.add("recording");
+  recInterval = setInterval(() => {
+    recSeconds += 1;
+    document.getElementById("recTimer").textContent = fmtDur(recSeconds);
+  }, 1000);
+
+  try{
+    if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined"){
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(recStream);
+      mediaRecorder.ondataavailable = ev => { if(ev.data.size > 0) recChunks.push(ev.data); };
+      mediaRecorder.start();
+    } else {
+      mediaRecorder = null;
+    }
+  }catch(_){
+    mediaRecorder = null;
+  }
+}
+
+document.getElementById("voiceBtn").onclick = () => {
+  if(document.getElementById("recBar").classList.contains("show")){
+    document.getElementById("sendRecBtn").click();
+  } else {
+    startVoiceRecording();
+  }
+};
+
+document.getElementById("cancelRecBtn").onclick = () => {
+  if(mediaRecorder && mediaRecorder.state !== "inactive"){
+    try{ mediaRecorder.stop(); }catch(_){}
+  }
+  mediaRecorder = null;
+  stopRecordingCleanup();
+};
+
+document.getElementById("sendRecBtn").onclick = () => {
+  const durSec = Math.max(1, recSeconds);
+  const durLabel = fmtDur(durSec);
+  const tid = activeThreadId;
+
+  const finalize = (audioUrl) => {
+    stopRecordingCleanup();
+    const msg = DA_MESSAGES.addMessage(tid, {
+      sender: "me",
+      type: "voice",
+      duration: durLabel,
+      seconds: durSec,
+      audioUrl: audioUrl || null
+    });
+    renderThreads();
+    renderActiveThread();
+    triggerClientAutoReply(tid, msg);
+  };
+
+  if(mediaRecorder && mediaRecorder.state !== "inactive"){
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recChunks, { type: "audio/webm" });
+      const reader = new FileReader();
+      reader.onloadend = () => finalize(reader.result);
+      reader.readAsDataURL(blob);
+      mediaRecorder = null;
+    };
+    mediaRecorder.stop();
+  } else {
+    finalize(null);
+  }
+};
+
+// Schedule Meeting Modal
+const mtgModal = document.getElementById("meetingModal");
+function openMeetingModal(){
+  if(!activeThreadId) return;
+  const thread = DA_MESSAGES.getThreads().find(t => t.id === activeThreadId);
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  document.getElementById("mtgDate").value = tomorrow;
+  document.getElementById("mtgTitle").value = thread ? `${thread.projectTitle} — Scoping Call` : "Partner Scoping Call";
+  document.getElementById("mtgAgenda").value = "Review technical architecture, milestone breakdown, and kickoff schedule.";
+  mtgModal.classList.add("show");
+}
+document.getElementById("openMeetingBtn").onclick = openMeetingModal;
+document.getElementById("mtgQuickBtn").onclick = openMeetingModal;
+document.getElementById("closeMeetingModal").onclick = () => mtgModal.classList.remove("show");
+mtgModal.onclick = e => { if(e.target === mtgModal) mtgModal.classList.remove("show"); };
+
+document.getElementById("meetingForm").onsubmit = e => {
+  e.preventDefault();
+  if(!activeThreadId) return;
+  const platform = document.getElementById("mtgPlatform").value;
+  const slug = Math.random().toString(36).slice(2, 6) + "-" + Math.random().toString(36).slice(2, 6);
+  const link = platform === "Zoom Video"
+    ? `https://zoom.us/j/${Math.floor(1000000000 + Math.random() * 8999999999)}`
+    : `https://meet.google.com/flv-${slug}`;
+
+  const meeting = {
+    id: "MTG-" + Date.now().toString().slice(-5),
+    title: document.getElementById("mtgTitle").value.trim(),
+    date: document.getElementById("mtgDate").value,
+    time: document.getElementById("mtgTime").value,
+    duration: document.getElementById("mtgDuration").value,
+    timezone: "UK / GMT",
+    platform,
+    link,
+    agenda: document.getElementById("mtgAgenda").value.trim(),
+    status: "Confirmed"
+  };
+
+  mtgModal.classList.remove("show");
+  const msg = DA_MESSAGES.addMessage(activeThreadId, { sender: "me", type: "meeting", meeting });
+  renderThreads();
+  renderActiveThread();
+  triggerClientAutoReply(activeThreadId, msg);
+};
+
+// Search & Filter
+document.getElementById("clientSearch").oninput = renderThreads;
+document.getElementById("filterRow").onclick = e => {
+  const chip = e.target.closest("[data-filter]");
+  if(!chip) return;
+  activeFilter = chip.dataset.filter;
+  document.querySelectorAll(".f-chip").forEach(c => c.classList.toggle("on", c === chip));
+  renderThreads();
+};
+
+renderThreads();
+if(activeThreadId) selectThread(activeThreadId);
+</script>
+  <script type="module" src="/auth-client.js"></script>
+</body>
+</html>

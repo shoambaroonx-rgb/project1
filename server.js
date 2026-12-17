@@ -21,6 +21,8 @@ const pool = new Pool({
 const protectedFiles = new Set([
   "index.html",
   "projects.html",
+  "project-bid.html",
+  "messages.html",
   "earnings.html",
   "team.html",
   "activity.html",
@@ -32,6 +34,7 @@ const protectedFiles = new Set([
   "account.js",
   "platform.js",
   "wallet.js",
+  "messaging.js",
 ]);
 
 const loginAttempts = new Map();

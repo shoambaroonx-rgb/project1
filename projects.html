@@ -65,6 +65,7 @@ h3{margin:0;font-size:16px}
   <nav class="nav">
     <a href="index.html">Home</a>
     <a class="on" href="projects.html">Projects</a>
+    <a href="messages.html">Messages</a>
     <a href="earnings.html">Earnings</a>
     <a href="team.html">Team</a>
     <a href="withdraw.html">Payouts</a>
@@ -165,11 +166,12 @@ function render(){
     let actions = "";
     let status = `<span class="tier ${p.tier}">${p.tier}</span>`;
     if(d?.decision==="taken"){
-      actions = `<span class="tag" style="color:#047857;border-color:#a7f3d0;background:#ecfdf5">Bid placed</span>`;
+      actions = `<a class="btn" href="project-bid.html?id=${encodeURIComponent(p.id)}">View bid</a>
+        <a class="btn primary" href="messages.html?thread=${encodeURIComponent(p.id)}">Message client</a>`;
     } else if(d?.decision==="skipped"){
       actions = `<span class="tag" style="color:#b45309">Passed</span>`;
     } else if(open){
-      actions = `<button type="button" class="btn primary" data-take="${p.id}">Place bid</button>
+      actions = `<a class="btn primary" href="project-bid.html?id=${encodeURIComponent(p.id)}">Place bid</a>
         <button type="button" class="btn" data-skip="${p.id}">Pass</button>`;
     } else {
       actions = `<a class="btn primary" href="index.html#projects">Pay £200 to bid</a>`;

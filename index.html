@@ -360,6 +360,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,
     <a class="active" href="#">Home</a>
     <a href="#commissions">Commissions</a>
     <a href="projects.html">Projects</a>
+    <a href="messages.html">Messages</a>
     <a href="earnings.html">Earnings</a>
     <a href="team.html">Team</a>
   </nav>
@@ -383,6 +384,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,
         <a href="support.html">Support</a>
         <a href="earnings.html">Earnings</a>
         <a href="projects.html">Marketplace</a>
+        <a href="messages.html">Client Messages</a>
         <a href="activity.html">Activity history</a>
         <a href="team.html">Team</a>
         <a href="settings.html">Settings</a>
@@ -1107,7 +1109,7 @@ function renderProjectOffers(){
     const cur = p.currency || "USD";
     if(d?.decision === "taken"){
       statusTag = `<span class="tag green">Bid placed</span>`;
-      decisionNote = `<div class="decision-note taken">Bid placed · ${DA_PLATFORM.money(p.price, cur)} · ${p.client||""}</div>`;
+      decisionNote = `<div class="decision-note taken">Bid placed · ${DA_PLATFORM.money(p.price, cur)} · <a href="messages.html?thread=${encodeURIComponent(p.id)}" style="color:#4f46e5;text-decoration:none">Message client →</a></div>`;
     } else if(d?.decision === "skipped"){
       statusTag = `<span class="tag red">Passed</span>`;
       decisionNote = `<div class="decision-note skipped">You passed on this offer</div>`;
@@ -1175,17 +1177,7 @@ function renderProjectOffers(){
         alert("Pay £200 this month first — then you can bid.");
         return;
       }
-      if(!DA_WALLET.useCredit()){
-        alert("No bid credits left. Pay £200 again this month.");
-        renderProjectOffers();
-        return;
-      }
-      DA_WALLET.setProjectDecision(id, "taken");
-      if(typeof DA_PLATFORM !== "undefined"){
-        const p = PROJECT_OFFERS.find(x=>x.id===id);
-        DA_PLATFORM.pushActivity({ type:"project", title:"Bid placed: "+(p?.title||id), detail:(p?.client||"")+" · "+DA_PLATFORM.money(p?.price||0, p?.currency) });
-      }
-      renderProjectOffers();
+      location.href = "project-bid.html?id=" + encodeURIComponent(id);
     });
   });
   wrap.querySelectorAll("[data-skip]").forEach(btn=>{

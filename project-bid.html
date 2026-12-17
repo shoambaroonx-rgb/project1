@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Proposal — Flovoo Partner Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;
+  --accent:#4f46e5;--accent2:#4338ca;--green:#047857;--amber:#b45309
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Segoe UI,sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:24px;position:sticky;top:0;z-index:20}
+.brandmark{width:28px;height:28px;border-radius:50%;background:#4d55df;position:relative;display:block}
+.brandmark:after{content:"";position:absolute;width:14px;height:14px;background:#eaf0ff;border-radius:50%;left:0;bottom:0}
+.nav{display:flex;gap:20px;height:100%;align-items:center}
+.nav a{text-decoration:none;color:#374151;font-size:14px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.nav a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+.spacer{flex:1}
+.btn{height:38px;padding:0 15px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:inherit;font-family:inherit}
+.btn:hover{background:#f9fafb}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2)}
+.btn.primary:disabled{opacity:.55;cursor:not-allowed}
+.shell{max-width:1180px;margin:0 auto;padding:24px 20px 72px}
+.crumb{display:inline-flex;align-items:center;gap:6px;color:#4b5563;text-decoration:none;font-size:13px;font-weight:600;margin-bottom:14px}
+.crumb:hover{color:var(--accent)}
+.hero{
+  background:linear-gradient(125deg,#0b1024 0%,#162044 65%,#1f2b5a 100%);
+  color:#fff;border-radius:16px;padding:24px 26px;margin-bottom:20px;
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start
+}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#e2e8f0;border:1px solid rgba(255,255,255,.16)}
+.pill.green{background:rgba(16,185,129,.2);color:#6ee7b7;border-color:rgba(52,211,153,.35)}
+.pill.amber{background:rgba(245,158,11,.2);color:#fcd34d;border-color:rgba(251,191,36,.35)}
+.hero h1{margin:0 0 6px;font-size:25px;letter-spacing:-.02em}
+.hero p{margin:0;color:#cbd5e1;font-size:14px;max-width:720px;line-height:1.5}
+.hero-budget{text-align:right;min-width:190px}
+.hero-budget .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8}
+.hero-budget .val{font-size:30px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.hero-budget .sub{font-size:12px;color:#cbd5e1;margin-top:4px}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.hero-budget{text-align:left}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:16px}
+.card .sub{margin:0 0 16px;font-size:13px;color:var(--muted);line-height:1.45}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:11.5px;font-weight:650;background:#f3f4f6;border:1px solid var(--line);padding:4px 9px;border-radius:7px;color:#374151}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+.field{margin-bottom:12px}
+.field.full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:650;color:#374151;margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid #d1d5db;border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink);background:#fff
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.field textarea{min-height:145px;resize:vertical;line-height:1.55}
+.input-wrap{position:relative}
+.input-wrap .prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:700;color:#6b7280;pointer-events:none}
+.input-wrap input{padding-left:30px}
+.templates{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.tpl-btn{
+  border:1px solid #d1d5db;background:#f9fafb;color:#374151;border-radius:999px;padding:5px 11px;
+  font-size:12px;font-weight:600;cursor:pointer;font-family:inherit
+}
+.tpl-btn:hover{border-color:#a5b4fc;background:#eef2ff;color:#3730a3}
+.milestones{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.ms-row{display:grid;grid-template-columns:1.6fr .7fr .9fr;gap:10px;padding:11px 14px;border-bottom:1px solid #f3f4f6;align-items:center;font-size:13px}
+.ms-row.head{background:#f9fafb;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b7280}
+.ms-row:last-child{border-bottom:none}
+.ms-row input{height:34px;padding:0 9px;font-size:13px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.attach-box{
+  border:1.5px dashed #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap
+}
+.file-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.file-chip{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;
+  background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:12px;font-weight:600
+}
+.file-chip button{border:none;background:none;color:#4f46e5;font-weight:800;cursor:pointer;font-size:14px;padding:0}
+.summary-box{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.sum-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px;border-bottom:1px solid #eef2f6}
+.sum-row:last-child{border-bottom:none;padding-bottom:0}
+.sum-row span{color:var(--muted)}
+.client-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.client-av{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:0 0 auto}
+.check-list{list-style:none;padding:0;margin:0;font-size:13px;color:#374151}
+.check-list li{padding:7px 0;border-bottom:1px solid #f3f4f6;display:flex;gap:8px}
+.check-list li:last-child{border-bottom:none}
+.check-list li:before{content:"✓";color:var(--green);font-weight:800}
+.already-banner{
+  display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;
+  border-radius:12px;padding:16px 18px;margin-bottom:16px
+}
+.already-banner.show{display:block}
+.lock-alert{
+  display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;
+  border-radius:12px;padding:16px 18px;margin-bottom:16px
+}
+.lock-alert.show{display:block}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:100
+}
+.modal-bg.show{display:flex}
+.modal{width:min(460px,100%);background:#fff;border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.22)}
+.modal h3{margin:0 0 8px;font-size:20px}
+.modal p{margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.5}
+.modal-actions{display:flex;gap:10px;margin-top:16px}
+.modal-actions a,.modal-actions button{flex:1}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html"><span class="brandmark"></span></a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a class="on" href="projects.html">Projects</a>
+    <a href="messages.html">Messages</a>
+    <a href="earnings.html">Earnings</a>
+    <a href="withdraw.html">Payouts</a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="btn" href="messages.html" id="topMsgBtn">Client Messages</a>
+</header>
+
+<div class="shell">
+  <a class="crumb" href="projects.html">← Back to Project Marketplace</a>
+
+  <section class="hero">
+    <div>
+      <div class="hero-badges" id="heroBadges"></div>
+      <h1 id="projTitle">Loading project…</h1>
+      <p id="projDesc"></p>
+    </div>
+    <div class="hero-budget">
+      <div class="lbl">Client target budget</div>
+      <div class="val" id="projBudget">—</div>
+      <div class="sub" id="projDeposit">Escrow deposit —</div>
+    </div>
+  </section>
+
+  <div class="already-banner" id="alreadyBanner">
+    <strong>Proposal already submitted for this project.</strong>
+    <div style="margin-top:6px;font-size:13.5px" id="alreadySummary"></div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn primary" id="openChatExisting" href="messages.html">Open Client Chat →</a>
+      <a class="btn" href="projects.html">Browse other projects</a>
+    </div>
+  </div>
+
+  <div class="lock-alert" id="lockAlert">
+    <strong>Bidding locked — monthly access or credits required</strong>
+    <div style="margin-top:4px;font-size:13.5px">Activate your £200 monthly Partner Project Access to unlock 5 bid credits and submit proposals.</div>
+    <div style="margin-top:10px"><a class="btn primary" href="index.html#projects">Unlock Bidding (£200)</a></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <section class="card">
+        <h2>Project brief &amp; technical scope</h2>
+        <p class="sub" id="briefMeta">—</p>
+        <p style="margin:0;font-size:14px;line-height:1.65;color:#374151" id="briefFull"></p>
+        <div class="tags" id="briefTags"></div>
+      </section>
+
+      <form class="card" id="bidForm">
+        <h2>Submit your partner proposal</h2>
+        <p class="sub">Your proposal is delivered directly to the client's Flovoo hiring lead and opens a live conversation thread in Messages.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="bidAmount">Your proposed bid (<span id="curLabel">USD</span>)</label>
+            <div class="input-wrap">
+              <span class="prefix" id="curSymbol">$</span>
+              <input id="bidAmount" type="number" min="500" step="100" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bidTimeline">Estimated delivery timeline</label>
+            <select id="bidTimeline">
+              <option value="4–6 weeks">4–6 weeks</option>
+              <option value="6–8 weeks">6–8 weeks</option>
+              <option value="8–12 weeks">8–12 weeks</option>
+              <option value="3–4 months">3–4 months</option>
+              <option value="5–6 months">5–6 months</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bidStart">Availability to start</label>
+            <select id="bidStart">
+              <option value="Immediately (within 48 hours)">Immediately (within 48 hours)</option>
+              <option value="Within 1 week">Within 1 week</option>
+              <option value="Within 2 weeks">Within 2 weeks</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bidTeam">Dedicated delivery squad</label>
+            <select id="bidTeam">
+              <option value="Lead Architect + 2 Senior Engineers">Lead Architect + 2 Senior Engineers</option>
+              <option value="Full-Stack Squad (4 specialists)">Full-Stack Squad (4 specialists)</option>
+              <option value="Principal Engineer + QA Lead">Principal Engineer + QA Lead</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:8px">
+          <label>Proposed milestone breakdown (auto-calculated from your bid)</label>
+          <div class="milestones">
+            <div class="ms-row head">
+              <div>Milestone</div>
+              <div>Split</div>
+              <div style="text-align:right">Amount</div>
+            </div>
+            <div class="ms-row">
+              <input id="ms1Name" value="Discovery, Architecture &amp; Technical Spec">
+              <div class="mono">30%</div>
+              <div class="mono" style="text-align:right;font-weight:700" id="ms1Amt">—</div>
+            </div>
+            <div class="ms-row">
+              <input id="ms2Name" value="Core Build, Integrations &amp; Staging Review">
+              <div class="mono">45%</div>
+              <div class="mono" style="text-align:right;font-weight:700" id="ms2Amt">—</div>
+            </div>
+            <div class="ms-row">
+              <input id="ms3Name" value="QA, Security Sign-off &amp; Production Handover">
+              <div class="mono">25%</div>
+              <div class="mono" style="text-align:right;font-weight:700" id="ms3Amt">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:16px">
+          <label for="coverLetter">Cover letter &amp; technical approach</label>
+          <div class="templates">
+            <button type="button" class="tpl-btn" data-tpl="enterprise">Enterprise Architecture Pitch</button>
+            <button type="button" class="tpl-btn" data-tpl="fast">Fast-Track Delivery Pitch</button>
+            <button type="button" class="tpl-btn" data-tpl="squad">Dedicated Squad Pitch</button>
+          </div>
+          <textarea id="coverLetter" required placeholder="Introduce your team, relevant case studies, architecture plan, and proposed kickoff steps…"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Supporting documents (case study, architecture deck, or SOW)</label>
+          <div class="attach-box">
+            <div style="font-size:13px;color:#4b5563">Attach PDF, DOCX, PNG, or ZIP files (optional)</div>
+            <label class="btn" style="margin:0;cursor:pointer">
+              + Add files
+              <input type="file" id="attachInput" multiple style="display:none">
+            </label>
+          </div>
+          <div class="file-list" id="fileList"></div>
+        </div>
+
+        <div class="summary-box">
+          <div class="sum-row"><span>Your bid total</span><strong id="sumBid">—</strong></div>
+          <div class="sum-row"><span>Protected escrow deposit (10%)</span><strong id="sumEscrow">—</strong></div>
+          <div class="sum-row"><span>Bid credit cost</span><strong>1 credit (remaining: <span id="sumCredits">—</span>)</strong></div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap">
+          <a class="btn" id="msgFirstBtn" href="messages.html">Message client first</a>
+          <button type="submit" class="btn primary" id="submitBidBtn">Submit Proposal &amp; Open Client Chat</button>
+        </div>
+      </form>
+    </div>
+
+    <aside>
+      <div class="card">
+        <div class="client-head">
+          <div class="client-av" id="clientAv">CL</div>
+          <div>
+            <strong style="display:block;font-size:15px" id="clientName">—</strong>
+            <span style="font-size:12.5px;color:#6b7280" id="clientRole">—</span>
+          </div>
+        </div>
+        <ul class="check-list">
+          <li>Flovoo Payment &amp; KYB Verified</li>
+          <li>Escrow deposit pre-approved</li>
+          <li id="clientLoc">Location: United Kingdom</li>
+          <li>Avg. client response: under 2 hours</li>
+        </ul>
+        <a class="btn" style="width:100%;margin-top:14px" id="sideMsgBtn" href="messages.html">Direct message client</a>
+      </div>
+
+      <div class="card">
+        <h2>Partner bid credits</h2>
+        <p class="sub" style="margin-bottom:10px">Each submitted proposal uses 1 credit from your active monthly £200 partner plan.</p>
+        <div style="font-size:28px;font-weight:800;color:var(--accent)" id="sideCredits">0</div>
+        <div style="font-size:12.5px;color:#6b7280;margin-top:4px" id="sideCreditNote">Active credits available</div>
+      </div>
+
+      <div class="card">
+        <h2>What happens next?</h2>
+        <ul class="check-list">
+          <li>Client receives your proposal card immediately</li>
+          <li>Direct chat thread opens in Messages</li>
+          <li>Send voice notes or schedule a scoping call</li>
+          <li>Milestone 1 funds release via Flovoo Escrow</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-bg" id="successModal">
+  <div class="modal">
+    <div style="width:44px;height:44px;border-radius:12px;background:#ecfdf5;color:#047857;display:grid;place-items:center;font-size:22px;font-weight:800;margin-bottom:12px">✓</div>
+    <h3>Proposal submitted to client</h3>
+    <p id="successText">Your bid has been sent and a direct conversation thread is ready in Client Messages.</p>
+    <div class="modal-actions">
+      <a class="btn" href="projects.html">Marketplace</a>
+      <a class="btn primary" id="goMessagesBtn" href="messages.html">Open Client Chat →</a>
+    </div>
+  </div>
+</div>
+
+<script src="wallet.js"></script>
+<script src="platform.js"></script>
+<script src="messaging.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const projectId = params.get("id") || "atlasbank";
+const allProjects = DA_PLATFORM.projects();
+const project = allProjects.find(p => p.id === projectId) || allProjects[0];
+const contact = DA_MESSAGES.contactForProject(project);
+const cur = project.currency || "USD";
+const curSym = cur === "GBP" ? "£" : "$";
+let attachedFiles = [];
+
+function fmtMoney(n){
+  return curSym + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+document.title = `Bid: ${project.title} — Flovoo Partner Portal`;
+document.getElementById("projTitle").textContent = project.title;
+document.getElementById("projDesc").textContent = project.desc;
+document.getElementById("projBudget").textContent = fmtMoney(project.price) + " " + cur;
+document.getElementById("projDeposit").textContent = `Escrow deposit ${fmtMoney(project.deposit || Math.round(project.price * 0.1))} · ${project.duration}`;
+document.getElementById("heroBadges").innerHTML = `
+  <span class="pill">${project.tier} Tier</span>
+  <span class="pill green">${project.match || 90}% Partner Match</span>
+  <span class="pill amber">Offer ends in ${project.offerEnds || "3 days"}</span>
+  <span class="pill">${project.seats} seat(s) open</span>
+`;
+
+document.getElementById("briefMeta").textContent = `${project.client} · Target duration ${project.duration} · ${project.badge || "Verified"} offer`;
+document.getElementById("briefFull").textContent =
+  `${project.desc} The client is looking for a vetted Flovoo delivery partner to own architecture, core implementation, QA sign-off, and production handover within ${project.duration}.`;
+document.getElementById("briefTags").innerHTML =
+  project.tags.map(t => `<span class="tag">${t}</span>`).join("") + `<span class="tag">${cur}</span>`;
+
+document.getElementById("clientAv").textContent = contact.initials;
+document.getElementById("clientAv").style.background = contact.color;
+document.getElementById("clientName").textContent = contact.name;
+document.getElementById("clientRole").textContent = `${contact.role} · ${contact.company}`;
+document.getElementById("clientLoc").textContent = `Location: ${contact.location}`;
+
+document.getElementById("curLabel").textContent = cur;
+document.getElementById("curSymbol").textContent = curSym;
+const bidAmountEl = document.getElementById("bidAmount");
+bidAmountEl.value = project.price;
+
+const msgLink = `messages.html?thread=${encodeURIComponent(project.id)}`;
+document.getElementById("msgFirstBtn").href = msgLink;
+document.getElementById("sideMsgBtn").href = msgLink;
+document.getElementById("openChatExisting").href = msgLink;
+document.getElementById("goMessagesBtn").href = msgLink;
+
+document.getElementById("msgFirstBtn").onclick = () => DA_MESSAGES.ensureThreadForProject(project);
+document.getElementById("sideMsgBtn").onclick = () => DA_MESSAGES.ensureThreadForProject(project);
+
+function updatePricing(){
+  const val = Math.max(0, Number(bidAmountEl.value || 0));
+  document.getElementById("ms1Amt").textContent = fmtMoney(Math.round(val * 0.30));
+  document.getElementById("ms2Amt").textContent = fmtMoney(Math.round(val * 0.45));
+  document.getElementById("ms3Amt").textContent = fmtMoney(val - Math.round(val * 0.30) - Math.round(val * 0.45));
+  document.getElementById("sumBid").textContent = `${fmtMoney(val)} ${cur}`;
+  document.getElementById("sumEscrow").textContent = `${fmtMoney(Math.round(val * 0.10))} ${cur}`;
+}
+bidAmountEl.addEventListener("input", updatePricing);
+updatePricing();
+
+const TEMPLATES = {
+  enterprise: `Hi ${contact.name.split(" ")[0]},\n\nWe reviewed your brief for ${project.title} and would love to partner with ${project.client}. Our senior engineering squad has direct production experience with ${project.tags.join(", ")}.\n\nProposed execution:\n• Milestone 1 (30%): Architecture blueprint, API contracts, and security review.\n• Milestone 2 (45%): Iterative sprint delivery with weekly staging demos.\n• Milestone 3 (25%): Load testing, UAT sign-off, and full handover documentation.\n\nWe can kick off immediately and are happy to jump on a 30-minute technical walkthrough this week.\n\nBest regards,\nAhmed Raza · DevArion Partner`,
+  fast: `Hi ${contact.name.split(" ")[0]},\n\nWe can deliver ${project.title} cleanly within ${project.duration} using ${project.tags.join(" + ")}. Our team focuses on fast, clean milestones with transparent weekly demos and automated test coverage.\n\nI have attached our proposed 3-stage milestone split and am available for a quick scoping call via Flovoo Messages whenever convenient.\n\nBest,\nAhmed Raza`,
+  squad: `Hi ${contact.name.split(" ")[0]},\n\nOur dedicated delivery squad (Lead Architect + Senior Engineers) is immediately available for ${project.title}. We specialize in ${project.tags.join(", ")} builds for UK and international B2B teams.\n\nLet's connect in Messages to walk through your timeline and Milestone 1 deliverables.\n\nRegards,\nAhmed Raza · DevArion Partner`
+};
+
+document.querySelectorAll("[data-tpl]").forEach(btn => {
+  btn.onclick = () => {
+    document.getElementById("coverLetter").value = TEMPLATES[btn.dataset.tpl] || "";
+  };
+});
+document.getElementById("coverLetter").value = TEMPLATES.enterprise;
+
+document.getElementById("attachInput").onchange = e => {
+  for(const f of Array.from(e.target.files || [])){
+    attachedFiles.push({ name: f.name, size: Math.max(1, Math.round(f.size / 1024)) + " KB" });
+  }
+  renderFiles();
+  e.target.value = "";
+};
+
+function renderFiles(){
+  document.getElementById("fileList").innerHTML = attachedFiles.map((f, idx) => `
+    <span class="file-chip">
+      <span>📎 ${f.name} (${f.size})</span>
+      <button type="button" data-rm="${idx}" aria-label="Remove">×</button>
+    </span>
+  `).join("");
+  document.querySelectorAll("[data-rm]").forEach(b => {
+    b.onclick = () => {
+      attachedFiles.splice(Number(b.dataset.rm), 1);
+      renderFiles();
+    };
+  });
+}
+
+function syncAccess(){
+  const unlocked = DA_WALLET.hasActiveCredits();
+  const creditsLeft = unlocked ? DA_WALLET.getCreditsState().credits : 0;
+  document.getElementById("sideCredits").textContent = String(creditsLeft);
+  document.getElementById("sumCredits").textContent = String(creditsLeft);
+  document.getElementById("sideCreditNote").textContent = unlocked
+    ? "Active credits available this month"
+    : "Locked — pay £200 monthly access to bid";
+
+  const existingBid = DA_MESSAGES.getBid(project.id);
+  const dec = DA_WALLET.getProjectDecisions()[project.id];
+  if(existingBid || dec?.decision === "taken"){
+    document.getElementById("alreadyBanner").classList.add("show");
+    document.getElementById("alreadySummary").textContent = existingBid
+      ? `Bid: ${existingBid.amountDisplay} · Timeline: ${existingBid.timeline} · Submitted ${new Date(existingBid.submittedAt).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" })}`
+      : "Your bid is active on this project. Continue the conversation in Client Messages.";
+    document.getElementById("bidForm").style.display = "none";
+    return;
+  }
+
+  if(!unlocked || creditsLeft <= 0){
+    document.getElementById("lockAlert").classList.add("show");
+    document.getElementById("submitBidBtn").disabled = true;
+  }
+}
+syncAccess();
+
+document.getElementById("bidForm").onsubmit = e => {
+  e.preventDefault();
+  if(!DA_WALLET.hasActiveCredits() || !DA_WALLET.useCredit()){
+    alert("No bid credits available. Please activate your £200 monthly partner access first.");
+    return;
+  }
+  const amountNum = Number(bidAmountEl.value || project.price);
+  const bid = {
+    id: "BID-" + Date.now().toString().slice(-6),
+    projectId: project.id,
+    projectTitle: project.title,
+    client: project.client,
+    amount: amountNum,
+    currency: cur,
+    amountDisplay: `${fmtMoney(amountNum)} ${cur}`,
+    timeline: document.getElementById("bidTimeline").value,
+    startAvailability: document.getElementById("bidStart").value,
+    team: document.getElementById("bidTeam").value,
+    milestones: [
+      { name: document.getElementById("ms1Name").value.trim(), pct: "30%", amount: document.getElementById("ms1Amt").textContent },
+      { name: document.getElementById("ms2Name").value.trim(), pct: "45%", amount: document.getElementById("ms2Amt").textContent },
+      { name: document.getElementById("ms3Name").value.trim(), pct: "25%", amount: document.getElementById("ms3Amt").textContent }
+    ],
+    coverLetter: document.getElementById("coverLetter").value.trim(),
+    attachments: attachedFiles.slice(),
+    submittedAt: Date.now()
+  };
+
+  DA_WALLET.setProjectDecision(project.id, "taken");
+  DA_MESSAGES.createBidThread(project, bid);
+  DA_PLATFORM.pushActivity({
+    type: "project",
+    title: `Proposal submitted · ${project.title}`,
+    detail: `${bid.amountDisplay} · ${bid.timeline} · 1 bid credit used`
+  });
+
+  document.getElementById("successText").textContent =
+    `Your ${bid.amountDisplay} proposal for ${project.title} has been delivered to ${contact.name} (${project.client}). Open Client Messages to chat, send voice notes, or schedule a meeting.`;
+  document.getElementById("successModal").classList.add("show");
+  syncAccess();
+};
+</script>
+  <script type="module" src="/auth-client.js"></script>
+</body>
+</html>
