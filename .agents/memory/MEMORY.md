@@ -1,0 +1,1 @@
+- [Clerk sign-in loading feedback](clerk-login-load-state.md) — keep initialization status visible and provide recovery if the auth UI fails to mount.
