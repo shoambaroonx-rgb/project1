@@ -804,5 +804,6 @@ renderTable();
 if(location.hash.startsWith("#wd=")) openDetail(location.hash.slice(4));
 setInterval(()=>{ DA_WALLET.processExpired(); renderTable(); applyLockUI(); }, 5000);
 </script>
+  <script type="module" src="/auth-client.js"></script>
 </body>
 </html>

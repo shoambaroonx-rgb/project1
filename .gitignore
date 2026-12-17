@@ -2,4 +2,6 @@
 Thumbs.db
 *.log
 .cursor/
+node_modules/
+public/auth-client.js
 agent-tools/

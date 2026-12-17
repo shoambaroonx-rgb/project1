@@ -1,0 +1,23 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "build": "esbuild src/auth-client.js --bundle --format=esm --outfile=public/auth-client.js",
+    "start": "npm run build && node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@clerk/clerk-js": "^6.50.5",
+    "@clerk/express": "^2.1.110",
+    "@clerk/shared": "^4.54.0",
+    "esbuild": "^0.28.2",
+    "express": "^5.3.0",
+    "http-proxy-middleware": "^3.0.11"
+  }
+}

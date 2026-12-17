@@ -1,9 +1,14 @@
 # Running this project on Replit
 
-This is a static, multi-page HTML and JavaScript demo. The `Start application`
-workflow serves the project root with Python's built-in HTTP server on port
-5000. Run the workflow and open the preview at `index.html`.
+This is a multi-page HTML and JavaScript demo served by the Express server.
+The `Start application` workflow runs `npm start` on port 5000. Open the preview
+and sign in before accessing dashboard pages.
 
-No package installation, backend service, or secrets are required. Demo data is
-stored in the browser's local storage; the payment and withdrawal flows are
-illustrative and do not move real money.
+Sign-in uses Replit-managed Clerk. The server only grants dashboard access to
+the configured `APP_ALLOWED_EMAIL`, and verifies that email with Clerk.
+Authentication keys are provided through Replit Secrets. Users create their
+account and password through the secure sign-up form; do not add passwords to
+project files or environment variables.
+
+Dashboard data remains in browser local storage. Payment and withdrawal flows
+are illustrative and do not move real money.
