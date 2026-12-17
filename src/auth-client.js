@@ -1,5 +1,6 @@
 import { Clerk } from "@clerk/clerk-js";
 
+async function initializeAuth() {
 const configResponse = await fetch("/auth-config", { cache: "no-store" });
 if (!configResponse.ok) {
   throw new Error("Authentication is not configured on the server.");
@@ -44,15 +45,21 @@ if (isLoginPage) {
     credentials: "same-origin",
     cache: "no-store",
   });
+  if (!statusResponse.ok) {
+    throw new Error("Could not verify the current sign-in status.");
+  }
   const status = await statusResponse.json();
+  const loading = document.querySelector("#auth-loading");
   const message = document.querySelector("#auth-message");
   const signInPanel = document.querySelector("#sign-in-panel");
   const signUpPanel = document.querySelector("#sign-up-panel");
   const mode = new URLSearchParams(window.location.search).get("mode");
 
   if (status.authenticated && status.allowed) {
+    loading.hidden = true;
     window.location.replace("/index.html");
   } else if (status.authenticated) {
+    loading.hidden = true;
     document.querySelector("#access-denied").hidden = false;
     document.querySelector("#sign-out-denied").addEventListener("click", () => {
       clerk.signOut({ redirectUrl: "/login.html" });
@@ -115,6 +122,7 @@ if (isLoginPage) {
         },
       });
     }
+    loading.hidden = true;
   }
 } else {
   await clerk.load({ proxyUrl });
@@ -149,3 +157,13 @@ if (isLoginPage) {
     }
   }
 }
+}
+
+initializeAuth().catch((error) => {
+  console.error("Authentication could not be initialized.", error);
+  const loading = document.querySelector("#auth-loading");
+  if (loading) loading.hidden = true;
+
+  const errorPanel = document.querySelector("#auth-error");
+  if (errorPanel) errorPanel.hidden = false;
+});
