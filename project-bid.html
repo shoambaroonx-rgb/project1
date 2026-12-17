@@ -341,12 +341,12 @@ document.title = `Bid: ${project.title} — Flovoo Partner Portal`;
 document.getElementById("projTitle").textContent = project.title;
 document.getElementById("projDesc").textContent = project.desc;
 document.getElementById("projBudget").textContent = fmtMoney(project.price) + " " + cur;
-document.getElementById("projDeposit").textContent = `Escrow deposit ${fmtMoney(project.deposit || Math.round(project.price * 0.1))} · ${project.duration}`;
+document.getElementById("projDeposit").textContent = `Negotiable Company Contract · Escrow deposit ${fmtMoney(project.deposit || Math.round(project.price * 0.1))} · ${project.duration}`;
 document.getElementById("heroBadges").innerHTML = `
-  <span class="pill">${project.tier} Tier</span>
+  <span class="pill">${project.tier} · Company Contract</span>
+  <span class="pill green">Negotiable Pricing</span>
   <span class="pill green">${project.match || 90}% Partner Match</span>
   <span class="pill amber">Offer ends in ${project.offerEnds || "3 days"}</span>
-  <span class="pill">${project.seats} seat(s) open</span>
 `;
 
 document.getElementById("briefMeta").textContent = `${project.client} · Target duration ${project.duration} · ${project.badge || "Verified"} offer`;

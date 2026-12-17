@@ -1,6 +1,6 @@
 /* Shared Client Messaging & Project Bids Store */
 const DA_MESSAGES = {
-  THREADS_KEY: "da_client_threads_v1",
+  THREADS_KEY: "da_client_threads_v2",
   BIDS_KEY: "da_project_bids_v1",
 
   CONTACT_BY_PROJECT: {
@@ -22,8 +22,8 @@ const DA_MESSAGES = {
       {
         id: "atlasbank",
         projectId: "atlasbank",
-        projectTitle: "Atlas NeoBank Launch Modules",
-        budget: "$85,000 USD",
+        projectTitle: "Atlas NeoBank Onboarding & KYC Module",
+        budget: "$19,500 USD · Negotiable",
         tier: "Enterprise",
         clientName: "Marcus Vance",
         clientRole: "VP Engineering",
@@ -69,7 +69,7 @@ const DA_MESSAGES = {
         id: "greengrid",
         projectId: "greengrid",
         projectTitle: "GreenGrid Partner Billing Portal",
-        budget: "£72,000 GBP",
+        budget: "£16,800 GBP · Negotiable",
         tier: "Enterprise",
         clientName: "Claire Holloway",
         clientRole: "Head of Digital Products",
@@ -108,7 +108,7 @@ const DA_MESSAGES = {
         id: "vaultpay",
         projectId: "vaultpay",
         projectTitle: "VaultPay Reconciliation Console",
-        budget: "$48,000 USD",
+        budget: "$19,800 USD · Negotiable",
         tier: "Enterprise",
         clientName: "David Chen",
         clientRole: "Director of Payments",
@@ -158,7 +158,7 @@ const DA_MESSAGES = {
         id: "medsync",
         projectId: "medsync",
         projectTitle: "MedSync Clinic Patient Portal",
-        budget: "£18,500 GBP",
+        budget: "£11,500 GBP · Negotiable",
         tier: "Growth",
         clientName: "Dr. Hannah Brooks",
         clientRole: "Clinical Systems Lead",
@@ -183,7 +183,7 @@ const DA_MESSAGES = {
         id: "tradeboard",
         projectId: "tradeboard",
         projectTitle: "TradeBoard B2B RFQ Board",
-        budget: "$42,000 USD",
+        budget: "$17,900 USD · Negotiable",
         tier: "Enterprise",
         clientName: "Tariq Al-Mansoor",
         clientRole: "Managing Director",
@@ -355,6 +355,30 @@ const DA_MESSAGES = {
       thread.unread = 0;
       this.saveThreads(threads);
     }
+  },
+
+  archiveThread(threadId, archived){
+    const threads = this.getThreads();
+    const thread = threads.find(t => t.id === threadId);
+    if(!thread) return false;
+    thread.archived = archived !== false;
+    this.saveThreads(threads);
+    return true;
+  },
+
+  deleteThread(threadId){
+    const threads = this.getThreads().filter(t => t.id !== threadId);
+    this.saveThreads(threads);
+    return threads;
+  },
+
+  deleteMessage(threadId, messageId){
+    const threads = this.getThreads();
+    const thread = threads.find(t => t.id === threadId);
+    if(!thread) return false;
+    thread.messages = thread.messages.filter(m => m.id !== messageId);
+    this.saveThreads(threads);
+    return true;
   },
 
   generateClientReply(thread, userMsg){

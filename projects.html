@@ -76,7 +76,7 @@ h3{margin:0;font-size:16px}
 
 <div class="shell">
   <h1>Project marketplace</h1>
-  <p class="lead">Real partner-scale B2B work in <strong>GBP</strong> and <strong>USD</strong> — from ~£5k starters to ~£85k enterprise builds. <strong>Bid only after paying £200</strong> this month.</p>
+  <p class="lead">Negotiable B2B company contracts in <strong>GBP</strong> and <strong>USD</strong> — realistic partner contracts from ~£4.2k up to <strong>$20,000 max</strong>. <strong>Bid only after paying £200</strong> this month.</p>
 
   <div class="plan">
     <div>
@@ -179,7 +179,7 @@ function render(){
     return `<article class="card ${open?"":"locked"}">
       <div class="top"><div><h3>${p.title}</h3><div class="client">${p.client} · ${p.seats} seat(s) · ${p.duration} · ends ${p.offerEnds||"—"}</div></div>${status}</div>
       <p class="desc">${p.desc}</p>
-      <div class="amt">${DA_PLATFORM.money(p.price, cur)} <span style="font-size:12px;font-weight:600;color:#6b7280">${p.badge||"Offer"} · ${cur} · ${p.match||"—"}% match · deposit ${DA_PLATFORM.money(p.deposit||0, cur)}</span></div>
+      <div class="amt">${DA_PLATFORM.money(p.price, cur)} <span style="font-size:12px;font-weight:600;color:#6b7280">${p.negotiable ? "Negotiable · Company Contract" : (p.badge||"Offer")} · ${cur} · ${p.match||"—"}% match · deposit ${DA_PLATFORM.money(p.deposit||0, cur)}</span></div>
       <div class="meta">${p.tags.map(t=>`<span class="tag">${t}</span>`).join("")}<span class="tag">${cur}</span></div>
       <div class="actions">${actions}</div>
     </article>`;

@@ -24,6 +24,15 @@ body{display:flex;flex-direction:column}
 .btn:hover{background:#f9fafb}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{background:var(--accent2)}
+.btn.danger{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.btn.danger:hover{background:#fee2e2}
+.msg{position:relative}
+.msg-del{
+  position:absolute;top:6px;right:8px;border:none;background:none;color:inherit;
+  opacity:0;cursor:pointer;font-size:13px;padding:0 3px;line-height:1;transition:opacity .12s
+}
+.msg:hover .msg-del{opacity:.7}
+.msg-del:hover{opacity:1!important}
 
 .workspace{
   flex:1;min-height:0;max-width:1440px;width:100%;margin:0 auto;padding:16px 20px 20px;
@@ -191,6 +200,7 @@ body{display:flex;flex-direction:column}
         <button type="button" class="f-chip" data-filter="unread">Unread</button>
         <button type="button" class="f-chip" data-filter="bids">Bids</button>
         <button type="button" class="f-chip" data-filter="meetings">Meetings</button>
+        <button type="button" class="f-chip" data-filter="archived">Archived</button>
       </div>
     </div>
     <div class="thread-list" id="threadList"></div>
@@ -212,6 +222,8 @@ body{display:flex;flex-direction:column}
       <div class="chat-head-actions">
         <button type="button" class="btn" id="openMeetingBtn">📅 Schedule Meeting</button>
         <a class="btn" id="openBidBtn" href="projects.html">📄 View Bid</a>
+        <button type="button" class="btn" id="archiveChatBtn">📦 Archive</button>
+        <button type="button" class="btn danger" id="deleteChatBtn">🗑️ Delete</button>
       </div>
     </div>
 
@@ -363,9 +375,14 @@ function previewText(m){
 function filteredThreads(){
   const q = (document.getElementById("clientSearch").value || "").trim().toLowerCase();
   let threads = DA_MESSAGES.getThreads();
-  if(activeFilter === "unread") threads = threads.filter(t => (t.unread || 0) > 0);
-  if(activeFilter === "bids") threads = threads.filter(t => t.messages.some(m => m.type === "proposal") || t.status === "Bid submitted");
-  if(activeFilter === "meetings") threads = threads.filter(t => t.messages.some(m => m.type === "meeting"));
+  if(activeFilter === "archived"){
+    threads = threads.filter(t => t.archived === true);
+  } else {
+    threads = threads.filter(t => !t.archived);
+    if(activeFilter === "unread") threads = threads.filter(t => (t.unread || 0) > 0);
+    if(activeFilter === "bids") threads = threads.filter(t => t.messages.some(m => m.type === "proposal") || t.status === "Bid submitted");
+    if(activeFilter === "meetings") threads = threads.filter(t => t.messages.some(m => m.type === "meeting"));
+  }
   if(q){
     threads = threads.filter(t => {
       const hay = [
@@ -481,12 +498,14 @@ function playVoiceMessage(btn, audioUrl, durSec){
 function renderMessageHtml(m){
   const timeStr = new Date(m.at).toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
   const meta = `<span class="meta">${m.sender === "me" ? "You · " + timeStr + " ✓✓" : timeStr}</span>`;
+  const delBtn = `<button type="button" class="msg-del" data-del-msg="${m.id}" title="Delete message">×</button>`;
 
   if(m.type === "voice"){
     const bars = [8,14,19,12,22,16,10,20,15,11,18,13,9,17,12,8]
       .map(h => `<span style="height:${h}px"></span>`).join("");
     return `
       <div class="msg ${m.sender}">
+        ${delBtn}
         <div class="voice-card">
           <button type="button" class="play-btn" data-play="${m.id}">▶</button>
           <div class="wave">${bars}</div>
@@ -501,6 +520,7 @@ function renderMessageHtml(m){
     const mt = m.meeting;
     return `
       <div class="msg ${m.sender}" style="padding:8px">
+        ${delBtn}
         <div class="meeting-card">
           <div class="meeting-head">
             <span style="font-size:11.5px;font-weight:700;color:#4f46e5">📅 SCHEDULED MEETING</span>
@@ -526,6 +546,7 @@ function renderMessageHtml(m){
     const p = m.proposal;
     return `
       <div class="msg ${m.sender}" style="padding:8px">
+        ${delBtn}
         <div class="proposal-card">
           <div style="font-size:11px;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:.05em">Partner Proposal Submitted</div>
           <h4>${escapeHtml(p.projectTitle)}</h4>
@@ -541,6 +562,7 @@ function renderMessageHtml(m){
   if(m.type === "file" && m.file){
     return `
       <div class="msg ${m.sender}">
+        ${delBtn}
         <div class="file-bubble">
           <div class="file-ico">📎</div>
           <div>
@@ -553,14 +575,22 @@ function renderMessageHtml(m){
     `;
   }
 
-  return `<div class="msg ${m.sender}">${escapeHtml(m.text)}${meta}</div>`;
+  return `<div class="msg ${m.sender}" style="padding-right:26px">${delBtn}${escapeHtml(m.text)}${meta}</div>`;
 }
 
 function renderActiveThread(){
-  const threads = DA_MESSAGES.getThreads();
-  const thread = threads.find(t => t.id === activeThreadId) || threads[0];
-  if(!thread) return;
+  const visible = filteredThreads();
+  const all = DA_MESSAGES.getThreads();
+  const thread = all.find(t => t.id === activeThreadId) || visible[0] || all[0];
+  if(!thread){
+    activeThreadId = null;
+    document.getElementById("activeName").textContent = "No active conversation";
+    document.getElementById("activeSub").textContent = "Select a client or place a bid on a project";
+    document.getElementById("stream").innerHTML = `<div style="margin:auto;text-align:center;color:#6b7280;font-size:14px">No conversations in this view.</div>`;
+    return;
+  }
   activeThreadId = thread.id;
+  document.getElementById("archiveChatBtn").textContent = thread.archived ? "📤 Unarchive" : "📦 Archive";
 
   document.getElementById("activeAv").textContent = thread.initials;
   document.getElementById("activeAv").style.background = thread.color;
@@ -607,7 +637,38 @@ function renderActiveThread(){
       if(m?.meeting) downloadIcs(m.meeting);
     };
   });
+  stream.querySelectorAll("[data-del-msg]").forEach(btn => {
+    btn.onclick = () => {
+      DA_MESSAGES.deleteMessage(thread.id, btn.dataset.delMsg);
+      renderThreads();
+      renderActiveThread();
+    };
+  });
 }
+
+document.getElementById("archiveChatBtn").onclick = () => {
+  if(!activeThreadId) return;
+  const thread = DA_MESSAGES.getThreads().find(t => t.id === activeThreadId);
+  if(!thread) return;
+  const nextArchived = !thread.archived;
+  DA_MESSAGES.archiveThread(activeThreadId, nextArchived);
+  const nextVisible = filteredThreads();
+  activeThreadId = nextVisible[0]?.id || null;
+  renderThreads();
+  renderActiveThread();
+};
+
+document.getElementById("deleteChatBtn").onclick = () => {
+  if(!activeThreadId) return;
+  const thread = DA_MESSAGES.getThreads().find(t => t.id === activeThreadId);
+  if(!thread) return;
+  if(!confirm(`Permanently delete your chat with ${thread.clientName} (${thread.company})?`)) return;
+  DA_MESSAGES.deleteThread(activeThreadId);
+  const nextVisible = filteredThreads();
+  activeThreadId = nextVisible[0]?.id || null;
+  renderThreads();
+  renderActiveThread();
+};
 
 function selectThread(id){
   activeThreadId = id;
